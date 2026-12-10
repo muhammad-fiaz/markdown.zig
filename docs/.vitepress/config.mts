@@ -166,7 +166,7 @@ export default defineConfig({
       { text: 'API Reference', link: '/api/', activeMatch: '/api/' },
       { text: 'Examples', link: '/examples/', activeMatch: '/examples/' },
       {
-        text: 'v0.0.1',
+        text: 'Resources',
         items: [
           { text: 'Installation', link: '/guides/installation' },
           { text: 'Contributing', link: '/contributing' },

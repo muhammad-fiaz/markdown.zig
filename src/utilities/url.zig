@@ -156,7 +156,7 @@ pub fn writeCommonMarkUrl(writer: *std.Io.Writer, url: []const u8) std.Io.Writer
 fn isSafeHrefChar(c: u8) bool {
     if (std.ascii.isAlphanumeric(c)) return true;
     return switch (c) {
-        '-', '_', '.', '~', '!', '*', '\'', '(', ')', ';', ':', '@', '=', '+', '$', ',', '/', '?', '#', '[', ']' => true,
+        '-', '_', '.', '~', '!', '*', '\'', '(', ')', ';', ':', '@', '=', '+', '$', ',', '/', '?', '#' => true,
         else => false,
     };
 }

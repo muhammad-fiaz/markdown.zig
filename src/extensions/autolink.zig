@@ -118,8 +118,8 @@ pub fn findNextExtendedAutolink(text: []const u8, from_pos: usize) ?AutolinkSpan
                 if (isValidDomain(domain, true)) {
                     return .{ .start = i, .end = end, .prepend_http = true };
                 }
-            } else if (i + 7 < text.len and (std.mem.startsWith(u8, text[i..], "http://") or std.mem.startsWith(u8, text[i..], "https://"))) {
-                const scheme_len: usize = if (text[i + 4] == ':') 7 else 8;
+            } else if (i + 6 < text.len and (std.mem.startsWith(u8, text[i..], "http://") or std.mem.startsWith(u8, text[i..], "https://") or std.mem.startsWith(u8, text[i..], "ftp://"))) {
+                const scheme_len: usize = if (text[i] == 'f') 6 else if (text[i + 4] == ':') 7 else 8;
                 const end = scanUrlEnd(text, i);
                 if (end > i + scheme_len) {
                     const after_scheme = text[i + scheme_len .. end];

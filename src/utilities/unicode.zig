@@ -214,8 +214,7 @@ const unicode_zs_codepoints = [_]u21{
 };
 
 const unicode_punctuation_ranges = [_]CodepointRange{
-    .{ .start = 0x00A1, .end = 0x00A1 },
-    .{ .start = 0x00A7, .end = 0x00A7 },
+    .{ .start = 0x00A1, .end = 0x00A7 },
     .{ .start = 0x00AB, .end = 0x00AB },
     .{ .start = 0x00B6, .end = 0x00B7 },
     .{ .start = 0x00BB, .end = 0x00BB },
@@ -284,6 +283,7 @@ const unicode_punctuation_ranges = [_]CodepointRange{
     .{ .start = 0x2053, .end = 0x205E },
     .{ .start = 0x207D, .end = 0x207E },
     .{ .start = 0x208D, .end = 0x208E },
+    .{ .start = 0x20A0, .end = 0x20CF },
     .{ .start = 0x2308, .end = 0x230B },
     .{ .start = 0x2329, .end = 0x232A },
     .{ .start = 0x2768, .end = 0x2775 },

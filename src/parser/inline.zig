@@ -530,12 +530,13 @@ const InlineState = struct {
             }
         }
 
-        // 2. Full / Collapsed / Shortcut reference link
+        // 2. Full / Collapsed / Shortcut reference link or image
+        const label_start = if (bracket.is_image) bracket.pos + 1 else bracket.pos;
         var disallow_shortcut = false;
         if (!matched and pos + 1 < self.subject.len and self.subject[pos + 1] == '[') {
             if (pos + 2 < self.subject.len and self.subject[pos + 2] == ']') {
-                // Collapsed `[text][]`
-                if (reference.parseLinkLabel(self.subject[bracket.pos .. pos + 1])) |lbl| {
+                // Collapsed `[text][]` or `![text][]`
+                if (reference.parseLinkLabel(self.subject[label_start .. pos + 1])) |lbl| {
                     const norm = try reference.normalizeLabel(self.env.temp_alloc, lbl.raw_label);
                     defer self.env.temp_alloc.free(norm);
                     if (self.env.link_refs.get(norm)) |ref_def| {
@@ -563,8 +564,8 @@ const InlineState = struct {
         }
 
         if (!matched and !disallow_shortcut) {
-            // Shortcut `[text]`
-            if (reference.parseLinkLabel(self.subject[bracket.pos .. pos + 1])) |lbl| {
+            // Shortcut `[text]` or `![text]`
+            if (reference.parseLinkLabel(self.subject[label_start .. pos + 1])) |lbl| {
                 const norm = try reference.normalizeLabel(self.env.temp_alloc, lbl.raw_label);
                 defer self.env.temp_alloc.free(norm);
                 if (self.env.link_refs.get(norm)) |ref_def| {
@@ -1125,6 +1126,30 @@ const InlineState = struct {
     }
 
     fn applyExtendedAutolinks(self: *InlineState, nodes: *std.ArrayList(*Node)) ParseError!void {
+        // Coalesce adjacent `.text` nodes so `&` and `_` inside URLs/emails are scanned together.
+        var m_idx: usize = 0;
+        while (m_idx + 1 < nodes.items.len) {
+            if (nodes.items[m_idx].payload == .text and nodes.items[m_idx + 1].payload == .text) {
+                var run_end = m_idx + 2;
+                while (run_end < nodes.items.len and nodes.items[run_end].payload == .text) : (run_end += 1) {}
+                var total_len: usize = 0;
+                for (nodes.items[m_idx..run_end]) |tn| total_len += tn.payload.text.len;
+                const buf = try self.env.doc.nodeAllocator().alloc(u8, total_len);
+                var off: usize = 0;
+                for (nodes.items[m_idx..run_end]) |tn| {
+                    const s = tn.payload.text;
+                    @memcpy(buf[off .. off + s.len], s);
+                    off += s.len;
+                }
+                nodes.items[m_idx].payload = .{ .text = buf };
+                var rem = run_end - 1;
+                while (rem > m_idx) : (rem -= 1) {
+                    _ = nodes.orderedRemove(rem);
+                }
+            }
+            m_idx += 1;
+        }
+
         var idx: usize = 0;
         while (idx < nodes.items.len) : (idx += 1) {
             const node = nodes.items[idx];
@@ -1359,6 +1384,8 @@ pub fn tryMatchInlineHtml(s: []const u8) ?usize {
 
     // Comment `<!-- ... -->` (CommonMark 0.31.2)
     if (std.mem.startsWith(u8, s, "<!--")) {
+        if (std.mem.startsWith(u8, s, "<!-->")) return 5;
+        if (std.mem.startsWith(u8, s, "<!--->")) return 6;
         if (std.mem.startsWith(u8, s, "<!---->")) return 7;
         if (s.len >= 5 and (s[4] == '>' or std.mem.startsWith(u8, s[4..], "->"))) return null;
         if (std.mem.indexOfPos(u8, s, 4, "-->")) |end| return end + 3;

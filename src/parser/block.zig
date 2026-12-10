@@ -1088,9 +1088,10 @@ pub const BlockParser = struct {
                 return;
             }
 
-            // 2. Indented code block (cannot interrupt a paragraph)
+            // 2. Indented code block (cannot interrupt a paragraph, including lazy continuation)
             const in_paragraph = (self.tip.kind == .paragraph and !closed_any and all_containers_matched);
-            if (ind.indent >= 4 and !in_paragraph) {
+            const can_be_lazy_para = (self.tip.kind == .paragraph and !closed_any);
+            if (ind.indent >= 4 and !can_be_lazy_para) {
                 if (self.tip.kind == .indented_code_block and self.tip.parent == container) {
                     cursor.advanceColumns(4);
                     cursor.writeRemainingLine(&self.tip.string_content.writer) catch return error.OutOfMemory;

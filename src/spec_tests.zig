@@ -728,3 +728,23 @@ test "HtmlOptions toggles, escape_non_ascii, GitHubRenderOptions hooks, raw_tex,
         }
     }
 }
+
+test "CommonMark 0.31.2 & GFM 0.29-gfm edge-case regressions (images, autolinks, lazy indent, currency, comments)" {
+    try expectCommonMarkCases(&.{
+        .{ .name = "Ex238 blockquote lazy continuation", .md = "> foo\n    - bar\n", .html = "<blockquote>\n<p>foo\n- bar</p>\n</blockquote>\n" },
+        .{ .name = "Ex291 list item lazy continuation", .md = "  1.  A paragraph\n    with two lines.\n", .html = "<ol>\n<li>A paragraph\nwith two lines.</li>\n</ol>\n" },
+        .{ .name = "Ex312 list lazy continuation", .md = "- a\n - b\n  - c\n   - d\n    - e\n", .html = "<ul>\n<li>a</li>\n<li>b</li>\n<li>c</li>\n<li>d\n- e</li>\n</ul>\n" },
+        .{ .name = "Ex354 Unicode currency emphasis", .md = "*$*alpha.\n\n*£*bravo.\n\n*€*charlie.\n", .html = "<p>*$*alpha.</p>\n<p>*£*bravo.</p>\n<p>*€*charlie.</p>\n" },
+        .{ .name = "Ex526 autolink bracket percent-encoding", .md = "[foo<https://example.com/?search=](uri)>\n", .html = "<p>[foo<a href=\"https://example.com/?search=%5D(uri)\">https://example.com/?search=](uri)</a></p>\n" },
+        .{ .name = "Ex573 shortcut reference image", .md = "![foo *bar*]\n\n[foo *bar*]: train.jpg \"train & tracks\"\n", .html = "<p><img src=\"train.jpg\" alt=\"foo bar\" title=\"train &amp; tracks\" /></p>\n" },
+        .{ .name = "Ex576 collapsed reference image", .md = "![foo *bar*][]\n\n[foo *bar*]: train.jpg \"train & tracks\"\n", .html = "<p><img src=\"train.jpg\" alt=\"foo bar\" title=\"train &amp; tracks\" /></p>\n" },
+        .{ .name = "Ex603 autolink backslash and brackets", .md = "<https://example.com/\\[\\>\n", .html = "<p><a href=\"https://example.com/%5C%5B%5C\">https://example.com/\\[\\</a></p>\n" },
+        .{ .name = "Ex626 empty HTML comments", .md = "foo <!--> foo -->\n\nfoo <!---> foo -->\n", .html = "<p>foo <!--> foo --&gt;</p>\n<p>foo <!---> foo --&gt;</p>\n" },
+    });
+
+    try expectGfmCases(&.{
+        .{ .name = "GFM Ex626 query &hl=en", .md = "www.google.com/search?q=commonmark&hl=en\n", .html = "<p><a href=\"http://www.google.com/search?q=commonmark&amp;hl=en\">www.google.com/search?q=commonmark&amp;hl=en</a></p>\n" },
+        .{ .name = "GFM Ex628 ftp autolink", .md = "ftp://foo.bar.baz.\n", .html = "<p><a href=\"ftp://foo.bar.baz\">ftp://foo.bar.baz</a>.</p>\n" },
+        .{ .name = "GFM Ex631 email with underscore", .md = "a.b-c_d@a.b\n\na.b-c_d@a.b_\n", .html = "<p><a href=\"mailto:a.b-c_d@a.b\">a.b-c_d@a.b</a></p>\n<p>a.b-c_d@a.b_</p>\n" },
+    });
+}
