@@ -154,6 +154,19 @@ fn writeNodeJson(
             try jw.write(cb.fenced);
             try jw.objectField("language");
             try jw.write(cb.language);
+            if (cb.diagram_kind) |dk| {
+                try jw.objectField("diagram_kind");
+                try jw.write(@tagName(dk));
+            }
+            if (cb.attributes.len > 0) {
+                try jw.objectField("attributes");
+                try jw.beginObject();
+                for (cb.attributes) |attr| {
+                    try jw.objectField(attr.key);
+                    try jw.write(attr.value);
+                }
+                try jw.endObject();
+            }
             try jw.objectField("literal");
             try jw.write(cb.literal);
         },

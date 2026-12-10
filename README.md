@@ -53,14 +53,14 @@
 
 **One native Zig library for parsing, inspecting, formatting, extending, and rendering Markdown.**
 
-- **Complete CommonMark & GFM:** Supports CommonMark 0.31.2 block and inline syntax plus GitHub Flavored Markdown 0.29-gfm (tables, task lists, strikethrough, extended autolinks, disallowed raw HTML, and GitHub alerts such as `> [!NOTE]`).
+- **Full CommonMark & GFM:** Supports CommonMark 0.31.2 and GitHub Flavored Markdown 0.29-gfm (tables, task lists, strikethrough, extended autolinks, disallowed raw HTML, and GitHub alerts such as `> [!NOTE]`).
 - **Math, Metadata & Dialects:** Built-in inline/display math (`$...$`, `$$...$$`, GitLab `` $`...`$ ``, MultiMarkdown `\(...\)` / `\[...\]`), YAML (`---`) / TOML (`+++`) / MultiMarkdown frontmatter metadata (`doc.findMetadata`), and 11 dialect profiles.
-- **Owned Reusable AST:** Produces a `Document` with `Node` trees, link references, footnotes, abbreviations, frontmatter metadata, table-of-contents entries, source positions, `walk` / `Visitor` traversal, and heading/link/image extraction helpers.
-- **Multi-Format Rendering & Formatting:** Render the same AST to HTML, XHTML, plain text, normalized Markdown/GFM, XML, JSON, ANSI terminal output, BBCode, LaTeX, Typst, reStructuredText, or custom renderers.
-- **First-Class Custom Extensions:** Register custom block parsers, inline parsers, delimiter rules, AST node payloads, and HTML node renderers via `ExtensionRegistry` without modifying library internals.
-- **Explicit Allocator Management:** Every allocating API accepts a caller-supplied `std.mem.Allocator`. No hidden global allocators or internal `page_allocator` fallbacks.
-- **Zero Hidden I/O:** Operates purely on byte slices and caller-provided writers (`std.Io.Writer`) with no implicit filesystem, network, environment, or stdout/stderr access.
-- **Security & Resource Limits:** Configurable raw HTML policies (`.escape`, `.reject`, `.allow`), URL scheme validation (`javascript:`, `vbscript:`, unsafe `data:`), UTF-8 validation, and resource limits for untrusted Markdown.
+- **Owned Reusable AST:** Produces a `Document` with `Node` trees, link references, footnotes, abbreviations, frontmatter metadata, table-of-contents entries, source positions, `walk` / `Visitor` traversal, and heading/link/image/diagram extractors.
+- **Markdown to HTML & 12+ Formats:** Render to HTML5, XHTML, plain text, normalized Markdown/GFM, XML, CommonMark XML, JSON, ANSI terminal output, BBCode, LaTeX, Typst, reStructuredText, or custom renderers.
+- **Full HTML Customization & Client Styling:** Customize heading IDs/anchors, code classes, table/task-list/link/image attributes, `extra_class_hook`, `custom_node_renderer`, and framework-agnostic Mermaid diagram containers styled via CSS custom properties.
+- **First-Class Custom Extensions:** Register custom block parsers, inline parsers, delimiter rules, and AST payloads via `ExtensionRegistry` without modifying library internals.
+- **Explicit Allocator & I/O Control:** Every allocating API takes a caller-supplied `std.mem.Allocator` and streams to caller-provided `std.Io.Writer`s with zero hidden globals, filesystem access, or stdout/stderr writes.
+- **Security & Resource Limits:** Safe-by-default HTML/attribute escaping, raw HTML policies (`.escape`, `.strip`, `.allow`), URL scheme filtering (`javascript:`, `vbscript:`, unsafe `data:`), UTF-8 validation, and resource limits.
 
 > [!NOTE]
 > `markdown.zig` `0.0.1` is actively evolving, and breaking API or behavioral changes may occur between releases. Review the [Documentation](https://muhammad-fiaz.github.io/markdown.zig/) and [Security Policy](SECURITY.md) before deploying with untrusted input.
@@ -112,6 +112,7 @@
 | **GFM 0.29-gfm & Alerts** | Pipe tables with column alignment, task list checkboxes, strikethrough (`~~text~~`), extended URL/email autolinks, disallowed raw HTML tag filtering, and GitHub alerts (`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, `> [!CAUTION]`). |
 | **Dialect Profiles** | `.commonmark`, `.gfm`, `.original`, `.multimarkdown`, `.pandoc`, `.php_markdown_extra`, `.kramdown`, `.python_markdown`, `.gitlab`, `.obsidian`, and `.custom`. |
 | **Math & Frontmatter** | Inline `$...$` / `$$...$$` / `` $`...`$ `` / `\(...\)`, display `$$ ... $$` / `\[...\]` math blocks, and YAML (`---`), TOML (`+++`), and MultiMarkdown (`Key: Value`) metadata extraction (`doc.metadata`, `doc.findMetadata`). |
+| **Mermaid & Diagrams** | First-class Mermaid, Graphviz, PlantUML, Vega, and Vega-Lite fenced blocks with metadata attributes (`#id`, `.class`, `title`, `description`, `theme`), accessible HTML `<figure>` output with `<pre><code>` fallback, `extractDiagrams`, and framework-agnostic Mermaid v11 browser integration ([Mermaid Guide](https://muhammad-fiaz.github.io/markdown.zig/guides/mermaid)). |
 | **Optional Built-in Extensions** | Footnotes, heading/inline attributes, custom containers, admonitions, definition lists, superscript, subscript, highlight, inserted text, emoji shortcodes, abbreviations, citations, smart punctuation, wiki links, directives, raw TeX, diagrams, and TOC markers. |
 | **Owned AST & Traversal** | `Document`, `Node`, `SourceSpan`, `walk`, `walkMut`, `Visitor`, `MutVisitor`, `collectPlainText`, `extractHeadings`, `extractLinks`, `extractImages`, and `countNodes`. |
 | **Renderers, Formatter & Writers** | `renderHtml`/`writeHtml`, `renderXhtml`/`writeXhtml`, `renderText`/`writeText`, `renderMarkdown`/`writeMarkdown`, `renderXml`/`writeXml`, `renderJson`/`writeJson`, `renderTerminal`/`writeTerminal`, `renderBbcode`/`writeBbcode`, `renderLatex`/`writeLatex`, `renderTypst`/`writeTypst`, `renderRst`/`writeRst`, `renderFormat`, `renderCustom`/`writeCustom`. |

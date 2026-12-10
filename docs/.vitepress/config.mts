@@ -14,7 +14,7 @@ export default defineConfig({
   title: 'markdown.zig',
   description: 'A modular, production-ready Markdown parsing, AST, extension, formatting, and rendering library written in native Zig.',
   base: BASE_PATH,
-  cleanUrls: true,
+  cleanUrls: false,
   lastUpdated: true,
 
   sitemap: {
@@ -203,6 +203,7 @@ export default defineConfig({
           text: 'Extensibility & Operations',
           items: [
             { text: 'Custom Extensions', link: '/guides/extensions' },
+            { text: 'Mermaid & Web Integration', link: '/guides/mermaid' },
             { text: 'Memory Management & I/O', link: '/guides/memory-management' },
             { text: 'Error Handling & Diagnostics', link: '/guides/error-handling' },
             { text: 'Security', link: '/guides/security' },
@@ -240,6 +241,7 @@ export default defineConfig({
             { text: 'AST Inspection', link: '/examples/ast-inspection' },
             { text: 'Markdown Formatting', link: '/examples/formatting' },
             { text: 'Custom Extensions', link: '/examples/custom-extensions' },
+            { text: 'Mermaid Diagrams', link: '/examples/mermaid' },
             { text: 'Custom Renderer & Writers', link: '/examples/custom-renderer' }
           ]
         }

@@ -136,6 +136,24 @@ const TerminalRenderer = struct {
                     }
                 },
                 .code_block => |cb| {
+                    if (cb.diagram_kind) |dk| {
+                        switch (self.opts.diagram_mode) {
+                            .omit => continue,
+                            .placeholder => {
+                                try self.emitGap();
+                                try self.writeIndent(indent);
+                                try self.sgr("\x1b[36m");
+                                if (cb.findAttribute("title")) |t| {
+                                    try self.bw.print("[Diagram ({s}): {s}]\n", .{ @tagName(dk), t });
+                                } else {
+                                    try self.bw.print("[Diagram: {s}]\n", .{@tagName(dk)});
+                                }
+                                try self.sgr("\x1b[0m");
+                                continue;
+                            },
+                            .source => {},
+                        }
+                    }
                     try self.emitGap();
                     try self.sgr("\x1b[32m");
                     var cursor: usize = 0;

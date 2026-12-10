@@ -297,6 +297,58 @@ pub fn freeExtractedImages(allocator: std.mem.Allocator, images: []const Extract
     allocator.free(images);
 }
 
+pub const ExtractedDiagram = struct {
+    kind: node_type.DiagramKind,
+    language: []const u8,
+    info: []const u8,
+    source: []const u8,
+    title: ?[]const u8 = null,
+    id: ?[]const u8 = null,
+    attributes: []const node_type.Attribute = &.{},
+    span: @import("source_position.zig").SourceSpan = .{},
+};
+
+/// Extracts all recognized diagram blocks (such as Mermaid, Graphviz, PlantUML, Vega) from `doc`.
+/// Caller owns the returned slice and must free it with `freeExtractedDiagrams`.
+pub fn extractDiagrams(allocator: std.mem.Allocator, doc: *const Document) std.mem.Allocator.Error![]ExtractedDiagram {
+    var list: std.ArrayList(ExtractedDiagram) = .empty;
+    errdefer list.deinit(allocator);
+
+    var stack: std.ArrayList(*const Node) = .empty;
+    defer stack.deinit(allocator);
+    try stack.append(allocator, doc.root);
+
+    while (stack.pop()) |node| {
+        if (node.payload == .code_block) {
+            const cb = node.payload.code_block;
+            if (cb.diagram_kind) |dk| {
+                try list.append(allocator, .{
+                    .kind = dk,
+                    .language = cb.language,
+                    .info = cb.info,
+                    .source = cb.literal,
+                    .title = cb.findAttribute("title"),
+                    .id = cb.findAttribute("id"),
+                    .attributes = cb.attributes,
+                    .span = node.span,
+                });
+            }
+        }
+        var i: usize = node.children.len;
+        while (i > 0) {
+            i -= 1;
+            try stack.append(allocator, node.children[i]);
+        }
+    }
+
+    return list.toOwnedSlice(allocator);
+}
+
+/// Frees a slice returned by `extractDiagrams`.
+pub fn freeExtractedDiagrams(allocator: std.mem.Allocator, diagrams: []const ExtractedDiagram) void {
+    allocator.free(diagrams);
+}
+
 /// Counts total AST nodes iteratively starting at `root`.
 pub fn countNodes(allocator: std.mem.Allocator, root: *const Node) std.mem.Allocator.Error!usize {
     var stack: std.ArrayList(*const Node) = .empty;

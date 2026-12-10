@@ -164,6 +164,7 @@ pub const ParseOverridesSchema = z.objectOf(.{
     .footnotes = optBool(),
     .math = optBool(),
     .frontmatter = optBool(),
+    .diagrams = optBool(),
 }, .{});
 
 /// Per-operation overrides applied on top of a reusable `ParseOptions`.
@@ -358,6 +359,20 @@ pub const HtmlMathOptionsSchema = z.objectOf(.{
 
 pub const HtmlMathOptions = HtmlMathOptionsSchema.Value;
 
+pub const HtmlDiagramOptionsSchema = z.objectOf(.{
+    .enabled = z.withDefault(z.boolean(.{}), true),
+    .figure_class = z.withDefault(z.string(.{ .min = 1 }), "markdown-diagram"),
+    .container_class_prefix = z.withDefault(z.string(.{ .min = 1 }), "markdown-"),
+    .source_class = z.withDefault(z.string(.{ .min = 1 }), "markdown-diagram-source"),
+    .default_aria_label = z.withDefault(z.string(.{ .min = 1 }), "Diagram"),
+    .include_figcaption = z.withDefault(z.boolean(.{}), true),
+    .preserve_attributes = z.withDefault(z.boolean(.{}), true),
+    .custom_renderer = passPtr(?CustomHtmlNodeFn, null),
+    .custom_ctx = passPtr(?*anyopaque, null),
+}, .{});
+
+pub const HtmlDiagramOptions = HtmlDiagramOptionsSchema.Value;
+
 pub const GitHubRenderOptionsSchema = z.objectOf(.{
     .render_alerts = z.withDefault(z.boolean(.{}), true),
     .repo_link_prefix = optString(),
@@ -399,6 +414,7 @@ const HtmlOptionsBaseSchema = z.objectOf(.{
     .links = z.withDefault(HtmlLinkOptionsSchema, .{}),
     .images = z.withDefault(HtmlImageOptionsSchema, .{}),
     .math = z.withDefault(HtmlMathOptionsSchema, .{}),
+    .diagrams = z.withDefault(HtmlDiagramOptionsSchema, .{}),
     .github = z.withDefault(GitHubRenderOptionsSchema, .{}),
     .security = z.withDefault(SecurityOptionsBaseSchema, .{}),
     .unknown_extension_policy = z.withDefault(z.enumType(UnknownExtensionPolicy, .{}), .render_children),
@@ -487,6 +503,7 @@ pub const TextOptionsSchema = z.objectOf(.{
     .heading_prefix = z.withDefault(z.string(.{}), ""),
     .bullet_marker = z.withDefault(z.string(.{}), "- "),
     .include_code_blocks = z.withDefault(z.boolean(.{}), true),
+    .diagram_mode = z.withDefault(z.enumType(enum { source, placeholder, title_and_source, omit }, .{}), .source),
     .table_cell_separator = z.withDefault(z.string(.{}), "\t"),
     .table_row_separator = z.withDefault(z.string(.{}), "\n"),
     .include_footnotes = z.withDefault(z.boolean(.{}), true),
@@ -567,6 +584,7 @@ pub const TerminalOptionsSchema = z.objectOf(.{
     .width = z.withDefault(z.integer(usize, .{ .min = 10, .max = 10_000 }), 80),
     .indent_spaces = z.withDefault(z.integer(usize, .{ .min = 0, .max = 16 }), 2),
     .show_link_urls = z.withDefault(z.boolean(.{}), true),
+    .diagram_mode = z.withDefault(z.enumType(enum { source, placeholder, omit }, .{}), .source),
     .unicode_box_drawing = z.withDefault(z.boolean(.{}), true),
     .unknown_extension_policy = z.withDefault(z.enumType(UnknownExtensionPolicy, .{}), .render_children),
     .limits = z.withDefault(limits_mod.RenderLimitsSchema, .{}),

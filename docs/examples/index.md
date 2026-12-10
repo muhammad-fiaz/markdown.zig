@@ -24,4 +24,5 @@ zig build run-all-examples
 - [AST Inspection](/examples/ast-inspection) (`examples/ast_traversal.zig`)
 - [Markdown Formatting](/examples/formatting) (AST-to-Markdown normalization with `renderMarkdown`)
 - [Custom Extensions](/examples/custom-extensions) (`examples/custom_block_extension.zig`, `examples/custom_inline_extension.zig`, `examples/custom_ast_node.zig`)
+- [Mermaid Diagrams](/examples/mermaid) (`examples/mermaid_diagrams.zig`)
 - [Custom Renderer & Writers](/examples/custom-renderer) (`examples/custom_rendering.zig`, `examples/writer_rendering.zig`)

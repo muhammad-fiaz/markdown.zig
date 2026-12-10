@@ -196,6 +196,9 @@ const MarkdownSerializer = struct {
                 .code_block => |cb| {
                     try self.emitBlockGap();
                     if (!cb.fenced or self.opts.dialect == .original) {
+                        if (cb.diagram_kind != null and self.opts.dialect == .original) {
+                            try self.noteLossy("diagram fence downgraded to indented code block in original dialect");
+                        }
                         var cursor: usize = 0;
                         const text_util = @import("../utilities/text.zig");
                         while (text_util.nextLine(cb.literal, &cursor)) |li| {
@@ -203,13 +206,33 @@ const MarkdownSerializer = struct {
                         }
                     } else {
                         const fc = self.opts.fence_char;
-                        const flen: usize = @max(@as(usize, 3), cb.fence_len);
+                        var max_run: usize = 0;
+                        var run: usize = 0;
+                        for (cb.literal) |ch| {
+                            if (ch == fc) {
+                                run += 1;
+                                if (run > max_run) max_run = run;
+                            } else {
+                                run = 0;
+                            }
+                        }
+                        const flen: usize = @max(@max(@as(usize, 3), cb.fence_len), max_run + 1);
                         try self.bw.writeAll(prefix);
                         for (0..flen) |_| try self.bw.writeByte(fc);
                         if (cb.info.len > 0) try self.bw.writeAll(cb.info);
                         try self.bw.writeByte('\n');
-                        try self.bw.writeAll(cb.literal);
-                        if (cb.literal.len > 0 and cb.literal[cb.literal.len - 1] != '\n') try self.bw.writeByte('\n');
+                        if (prefix.len == 0) {
+                            try self.bw.writeAll(cb.literal);
+                            if (cb.literal.len > 0 and cb.literal[cb.literal.len - 1] != '\n') try self.bw.writeByte('\n');
+                        } else {
+                            var cursor: usize = 0;
+                            const text_util = @import("../utilities/text.zig");
+                            while (text_util.nextLine(cb.literal, &cursor)) |li| {
+                                try self.bw.writeAll(prefix);
+                                try self.bw.writeAll(li.content);
+                                try self.bw.writeByte('\n');
+                            }
+                        }
                         try self.bw.writeAll(prefix);
                         for (0..flen) |_| try self.bw.writeByte(fc);
                         try self.bw.writeByte('\n');

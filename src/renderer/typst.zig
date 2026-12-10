@@ -87,6 +87,16 @@ const TypstRenderer = struct {
                     try self.bw.writeByte('\n');
                 },
                 .code_block => |cb| {
+                    if (cb.diagram_kind != null) {
+                        if (self.opts.diagnostics) |d| {
+                            d.append(.{
+                                .severity = .info,
+                                .code = .lossy_conversion,
+                                .message = "diagram source preserved verbatim in Typst output",
+                                .span = node.span,
+                            }) catch return error.OutOfMemory;
+                        }
+                    }
                     try self.bw.print("```{s}\n{s}```\n\n", .{ cb.language, cb.literal });
                 },
                 .math_block => |m| {

@@ -112,6 +112,37 @@ const TextRenderer = struct {
                     }
                 },
                 .code_block => |cb| {
+                    if (cb.diagram_kind) |dk| {
+                        switch (self.opts.diagram_mode) {
+                            .omit => continue,
+                            .placeholder => {
+                                try self.emitBlockSep();
+                                if (cb.findAttribute("title")) |t| {
+                                    try self.bw.print("[Diagram ({s}): {s}]", .{ @tagName(dk), t });
+                                } else {
+                                    try self.bw.print("[Diagram: {s}]", .{@tagName(dk)});
+                                }
+                            },
+                            .title_and_source => {
+                                try self.emitBlockSep();
+                                if (cb.findAttribute("title")) |t| {
+                                    try self.bw.print("{s}\n", .{t});
+                                }
+                                var lit = cb.literal;
+                                if (lit.len > 0 and lit[lit.len - 1] == '\n') lit = lit[0 .. lit.len - 1];
+                                try self.bw.writeAll(lit);
+                            },
+                            .source => {
+                                if (self.opts.include_code_blocks) {
+                                    try self.emitBlockSep();
+                                    var lit = cb.literal;
+                                    if (lit.len > 0 and lit[lit.len - 1] == '\n') lit = lit[0 .. lit.len - 1];
+                                    try self.bw.writeAll(lit);
+                                }
+                            },
+                        }
+                        continue;
+                    }
                     if (self.opts.include_code_blocks) {
                         try self.emitBlockSep();
                         var lit = cb.literal;

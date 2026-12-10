@@ -114,6 +114,7 @@ pub fn applyOverrides(base: ParseOptions, overrides: ParseOverrides) ParseOption
     if (overrides.footnotes) |v| out.extensions.footnotes = v;
     if (overrides.math) |v| out.extensions.math = v;
     if (overrides.frontmatter) |v| out.extensions.frontmatter = v;
+    if (overrides.diagrams) |v| out.extensions.diagrams = v;
     return out;
 }
 

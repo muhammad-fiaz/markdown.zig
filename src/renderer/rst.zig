@@ -121,6 +121,16 @@ const RstRenderer = struct {
                     try self.bw.writeByte('\n');
                 },
                 .code_block => |cb| {
+                    if (cb.diagram_kind != null) {
+                        if (self.opts.diagnostics) |d| {
+                            d.append(.{
+                                .severity = .info,
+                                .code = .lossy_conversion,
+                                .message = "diagram source preserved as reStructuredText code-block",
+                                .span = node.span,
+                            }) catch return error.OutOfMemory;
+                        }
+                    }
                     try self.writeIndent(indent);
                     if (cb.language.len > 0) {
                         try self.bw.print(".. code-block:: {s}\n\n", .{cb.language});

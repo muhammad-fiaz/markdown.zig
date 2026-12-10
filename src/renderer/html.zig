@@ -82,6 +82,7 @@ const HtmlRenderer = struct {
     seen_heading_ids: std.StringHashMapUnmanaged(usize) = .empty,
     allocated_ids: std.ArrayList([]const u8) = .empty,
     depth: usize = 0,
+    diagram_counter: usize = 0,
     in_tight_list: bool = false,
     in_link: bool = false,
 
@@ -437,6 +438,12 @@ const HtmlRenderer = struct {
             },
             .list_item => try self.renderListItem(node, self.in_tight_list),
             .code_block => |cb| {
+                if (cb.diagram_kind) |dk| {
+                    if (self.opts.diagrams.enabled) {
+                        try self.renderDiagramBlock(node, cb, dk);
+                        return;
+                    }
+                }
                 try self.writeStr("<pre");
                 if (self.opts.code_blocks.pre_class) |pc| {
                     try self.writeStr(" class=\"");
@@ -830,6 +837,162 @@ const HtmlRenderer = struct {
         try self.writeByte('>');
     }
 
+    fn isSafeDiagramAttrKey(key: []const u8) bool {
+        if (key.len == 0) return false;
+        // Block event handler attributes (on*) and inline style injection.
+        if (key.len >= 2 and (key[0] == 'o' or key[0] == 'O') and (key[1] == 'n' or key[1] == 'N')) return false;
+        if (std.ascii.eqlIgnoreCase(key, "style")) return false;
+        for (key) |c| {
+            const ok = (c >= 'a' and c <= 'z') or (c >= 'A' and c <= 'Z') or (c >= '0' and c <= '9') or c == '-' or c == '_';
+            if (!ok) return false;
+        }
+        return true;
+    }
+
+    fn renderDiagramBlock(
+        self: *HtmlRenderer,
+        node: *const Node,
+        cb: node_mod.CodeBlockData,
+        dk: node_type.DiagramKind,
+    ) RenderError!void {
+        if (self.opts.diagrams.custom_renderer) |cr| {
+            if (try cr(self.bw.inner, node, self.opts.diagrams.custom_ctx)) return;
+        }
+
+        self.diagram_counter += 1;
+        const engine = switch (dk) {
+            .mermaid => "mermaid",
+            .graphviz => "graphviz",
+            .plantuml => "plantuml",
+            .vega => "vega",
+            .vega_lite => "vega-lite",
+        };
+        const fig_cls = self.opts.diagrams.figure_class;
+        const custom_id = cb.findAttribute("id");
+        const title = cb.findAttribute("title");
+        const desc = cb.findAttribute("description");
+
+        var id_buf: [32]u8 = undefined;
+        const default_id = std.fmt.bufPrint(&id_buf, "diagram-{d}", .{self.diagram_counter}) catch "diagram-0";
+        const diagram_id = if (custom_id) |cid| if (isSafeDiagramAttrKey(cid)) cid else default_id else default_id;
+
+        try self.writeStr("<figure class=\"");
+        try self.writeEscaped(fig_cls);
+        try self.writeByte(' ');
+        try self.writeEscaped(fig_cls);
+        try self.writeByte('-');
+        try self.writeStr(engine);
+        if (self.opts.diagrams.preserve_attributes) {
+            for (cb.attributes) |attr| {
+                if (std.mem.eql(u8, attr.key, "class") and attr.value.len > 0) {
+                    try self.writeByte(' ');
+                    try self.writeEscaped(attr.value);
+                }
+            }
+        }
+        try self.writeStr("\" data-diagram-engine=\"");
+        try self.writeStr(engine);
+        try self.writeStr("\">\n");
+
+        try self.writeStr("  <div class=\"");
+        try self.writeEscaped(self.opts.diagrams.container_class_prefix);
+        try self.writeStr(engine);
+        try self.writeStr("\" data-diagram-id=\"");
+        try self.writeEscaped(diagram_id);
+        try self.writeStr("\" data-diagram-engine=\"");
+        try self.writeStr(engine);
+        try self.writeStr("\" role=\"img\" aria-label=\"");
+        if (title) |t| {
+            try self.writeEscaped(t);
+        } else if (dk == .mermaid) {
+            try self.writeStr("Mermaid diagram");
+        } else {
+            try self.writeEscaped(self.opts.diagrams.default_aria_label);
+        }
+        try self.writeByte('"');
+
+        if (desc != null) {
+            try self.writeStr(" aria-describedby=\"");
+            try self.writeEscaped(diagram_id);
+            try self.writeStr("-desc\"");
+        }
+
+        if (self.opts.diagrams.preserve_attributes) {
+            for (cb.attributes) |attr| {
+                if (!isSafeDiagramAttrKey(attr.key)) {
+                    if (self.opts.diagnostics) |diag| {
+                        diag.append(.{
+                            .severity = .warning,
+                            .code = .raw_html_stripped,
+                            .message = "blocked unsafe diagram attribute",
+                            .span = node.span,
+                        }) catch return error.OutOfMemory;
+                    }
+                    continue;
+                }
+                if (std.mem.eql(u8, attr.key, "id") or
+                    std.mem.eql(u8, attr.key, "class") or
+                    std.mem.eql(u8, attr.key, "title") or
+                    std.mem.eql(u8, attr.key, "description"))
+                {
+                    continue;
+                }
+                if (std.mem.eql(u8, attr.key, "theme") or
+                    std.mem.eql(u8, attr.key, "width") or
+                    std.mem.eql(u8, attr.key, "height") or
+                    std.mem.eql(u8, attr.key, "responsive"))
+                {
+                    try self.writeStr(" data-");
+                    try self.writeStr(attr.key);
+                    try self.writeStr("=\"");
+                    try self.writeEscaped(attr.value);
+                    try self.writeByte('"');
+                } else if (std.mem.startsWith(u8, attr.key, "data-")) {
+                    try self.writeByte(' ');
+                    try self.writeStr(attr.key);
+                    try self.writeStr("=\"");
+                    try self.writeEscaped(attr.value);
+                    try self.writeByte('"');
+                }
+            }
+        }
+
+        try self.writeStr(">\n    <pre class=\"");
+        try self.writeEscaped(self.opts.diagrams.source_class);
+        try self.writeStr("\"><code");
+        if (self.opts.code_blocks.language_classes and cb.language.len > 0) {
+            try self.writeStr(" class=\"");
+            try self.writeEscaped(self.opts.code_blocks.language_class_prefix);
+            try self.writeEscaped(cb.language);
+            try self.writeByte('"');
+        }
+        try self.writeByte('>');
+        try self.writeEscaped(cb.literal);
+        try self.writeStr("</code></pre>\n  </div>\n");
+
+        if (desc) |d| {
+            try self.writeStr("  <p class=\"");
+            try self.writeEscaped(fig_cls);
+            try self.writeStr("-description\" id=\"");
+            try self.writeEscaped(diagram_id);
+            try self.writeStr("-desc\">");
+            try self.writeEscaped(d);
+            try self.writeStr("</p>\n");
+        }
+
+        if (self.opts.diagrams.include_figcaption) {
+            if (title) |t| {
+                try self.writeStr("  <figcaption class=\"");
+                try self.writeEscaped(fig_cls);
+                try self.writeStr("-caption\">");
+                try self.writeEscaped(t);
+                try self.writeStr("</figcaption>\n");
+            }
+        }
+
+        try self.writeStr("</figure>\n");
+    }
+
     fn renderListItem(self: *HtmlRenderer, item: *const Node, tight: bool) RenderError!void {
         const checked_opt = item.payload.list_item.checked;
         try self.writeStr("<li");
@@ -1095,4 +1258,89 @@ test "renderHtml supports GitHub alerts, math, and frontmatter metadata" {
     try std.testing.expect(std.mem.indexOf(u8, html, "markdown-alert-note") != null);
     try std.testing.expect(std.mem.indexOf(u8, html, "x^2 + y^2") != null);
     try std.testing.expect(std.mem.indexOf(u8, html, "E = mc^2") != null);
+}
+
+test "Mermaid diagrams: parsing, metadata security, HTML, AST, conversions, and formatter idempotency" {
+    const allocator = std.testing.allocator;
+    const parser = @import("../parser/parser.zig");
+    const text_renderer = @import("text.zig");
+    const json_renderer = @import("json.zig");
+    const xml_renderer = @import("xml.zig");
+    const fmt_renderer = @import("markdown_fmt.zig");
+
+    const source =
+        \\# Diagrams
+        \\
+        \\```mermaid {#flow-1 .wide title="User <Flow>" description="Auth flow" theme="dark" onclick="alert(1)" style="color:red"}
+        \\flowchart TD
+        \\    A[Start] --> B[End]
+        \\```
+        \\
+        \\> ~~~mermaid
+        \\> sequenceDiagram
+        \\>     A->>B: Hello 世界
+        \\> ~~~
+    ;
+
+    const doc = try parser.parse(allocator, source, .{
+        .extensions = .{ .diagrams = true },
+    });
+    defer doc.deinit(allocator);
+
+    // AST extraction
+    const diagrams = try traversal.extractDiagrams(allocator, &doc);
+    defer traversal.freeExtractedDiagrams(allocator, diagrams);
+    try std.testing.expectEqual(@as(usize, 2), diagrams.len);
+    try std.testing.expectEqual(@import("../ast/node_type.zig").DiagramKind.mermaid, diagrams[0].kind);
+    try std.testing.expectEqualStrings("flow-1", diagrams[0].id.?);
+    try std.testing.expectEqualStrings("User <Flow>", diagrams[0].title.?);
+    try std.testing.expect(std.mem.indexOf(u8, diagrams[1].source, "Hello 世界") != null);
+
+    // HTML rendering + security (blocks onclick/style, escapes title, unique IDs, accessible markup)
+    var diags = try errors.DiagnosticList.init(allocator, .{});
+    defer diags.deinit();
+    const html = try renderHtml(allocator, &doc, .{
+        .diagnostics = &diags,
+    });
+    defer allocator.free(html);
+
+    try std.testing.expect(std.mem.indexOf(u8, html, "<figure class=\"markdown-diagram markdown-diagram-mermaid wide\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, html, "data-diagram-id=\"flow-1\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, html, "data-diagram-id=\"diagram-2\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, html, "data-theme=\"dark\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, html, "aria-label=\"User &lt;Flow&gt;\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, html, "aria-describedby=\"flow-1-desc\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, html, "<figcaption class=\"markdown-diagram-caption\">User &lt;Flow&gt;</figcaption>") != null);
+    try std.testing.expect(std.mem.indexOf(u8, html, "onclick=") == null);
+    try std.testing.expect(std.mem.indexOf(u8, html, "style=") == null);
+    try std.testing.expect(diags.items().len >= 2);
+
+    // Plain text modes
+    const plain_placeholder = try text_renderer.renderText(allocator, &doc, .{ .diagram_mode = .placeholder });
+    defer allocator.free(plain_placeholder);
+    try std.testing.expect(std.mem.indexOf(u8, plain_placeholder, "[Diagram (mermaid): User <Flow>]") != null);
+    try std.testing.expect(std.mem.indexOf(u8, plain_placeholder, "[Diagram: mermaid]") != null);
+
+    const plain_omit = try text_renderer.renderText(allocator, &doc, .{ .diagram_mode = .omit });
+    defer allocator.free(plain_omit);
+    try std.testing.expect(std.mem.indexOf(u8, plain_omit, "flowchart TD") == null);
+
+    // JSON & XML
+    const json_out = try json_renderer.renderJson(allocator, &doc, .{});
+    defer allocator.free(json_out);
+    try std.testing.expect(std.mem.indexOf(u8, json_out, "\"diagram_kind\":\"mermaid\"") != null);
+
+    const xml_out = try xml_renderer.renderXml(allocator, &doc, .{ .schema = .semantic });
+    defer allocator.free(xml_out);
+    try std.testing.expect(std.mem.indexOf(u8, xml_out, "diagram_kind=\"mermaid\"") != null);
+
+    // Formatter idempotency
+    const fmt1 = try fmt_renderer.renderMarkdown(allocator, &doc, .{});
+    defer allocator.free(fmt1);
+    const doc2 = try parser.parse(allocator, fmt1, .{ .extensions = .{ .diagrams = true } });
+    defer doc2.deinit(allocator);
+    const fmt2 = try fmt_renderer.renderMarkdown(allocator, &doc2, .{});
+    defer allocator.free(fmt2);
+    try std.testing.expectEqualStrings(fmt1, fmt2);
+    try std.testing.expect(std.mem.indexOf(u8, fmt1, "flowchart TD") != null);
 }

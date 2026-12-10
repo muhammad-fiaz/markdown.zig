@@ -16,6 +16,7 @@ const example_names = [_][]const u8{
     "extension_validation",
     "writer_rendering",
     "per_operation_overrides",
+    "mermaid_diagrams",
 };
 
 pub fn build(b: *std.Build) void {

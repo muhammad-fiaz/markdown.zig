@@ -112,6 +112,16 @@ const LatexRenderer = struct {
                     try self.bw.print("\\end{{{s}}}\n\n", .{env});
                 },
                 .code_block => |cb| {
+                    if (cb.diagram_kind != null) {
+                        if (self.opts.diagnostics) |d| {
+                            d.append(.{
+                                .severity = .info,
+                                .code = .lossy_conversion,
+                                .message = "diagram source preserved verbatim in LaTeX output",
+                                .span = node.span,
+                            }) catch return error.OutOfMemory;
+                        }
+                    }
                     if (self.opts.use_listings) {
                         try self.bw.writeAll("\\begin{lstlisting}\n");
                         try self.bw.writeAll(cb.literal);

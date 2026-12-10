@@ -22,7 +22,7 @@ All public operations accept inline `.{ ... }` configuration literals with sensi
 ## HTML Options (`.{ ... }` in `markdown.renderHtml`)
 
 - `.xhtml`, `.heading_ids` (`.none`, `.github`, `.pandoc`, `.kramdown`, `.custom`), `.heading_id_prefix`, `.heading_id_fn`, `.heading_anchors`, `.heading_anchor_class`, `.hard_break_html`, `.soft_break_html`, `.escape_non_ascii`, `.preserve_explicit_attributes`, `.render_footnotes_section`.
-- `.code_blocks`, `.tables`, `.task_lists`, `.links`, `.images`, `.math`, `.github`.
+- `.code_blocks`, `.tables`, `.task_lists`, `.links`, `.images`, `.math`, `.diagrams` (`.enabled`, `.figure_class`, `.container_class_prefix`, `.source_class`, `.default_aria_label`, `.include_figcaption`, `.preserve_attributes`, `.custom_renderer`, `.custom_ctx`), `.github`.
 - `.security`: `.raw_html`, `.unsafe_urls`, `.gfm_disallowed_raw_html`, `.allow_relative_urls`, `.allow_protocol_relative_urls`, `.allow_data_image_urls`, `.allowed_url_schemes`.
 - `.unknown_extension_policy`, `.custom_node_renderer`, `.custom_node_ctx`, `.extra_class_hook`, `.limits`, `.diagnostics`.
 

@@ -55,4 +55,5 @@ Supporting enums and structs: `ListType`, `ListDelimiter`, `TableAlign`, `Headin
 - `extractHeadings(allocator, &document)` -> `![]ExtractedHeading` (free with `freeExtractedHeadings(allocator, headings)`)
 - `extractLinks(allocator, &document)` -> `![]ExtractedLink` (free with `freeExtractedLinks(allocator, links)`)
 - `extractImages(allocator, &document)` -> `![]ExtractedImage` (free with `freeExtractedImages(allocator, images)`)
+- `extractDiagrams(allocator, &document)` -> `![]ExtractedDiagram` (free with `freeExtractedDiagrams(allocator, diagrams)`)
 - `countNodes(allocator, root)` -> `!usize`

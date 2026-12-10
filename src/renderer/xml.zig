@@ -168,6 +168,13 @@ const XmlRenderer = struct {
                     try self.writeXmlText(cb.info);
                     try self.bw.writeByte('"');
                 }
+                if (self.opts.schema == .semantic) {
+                    if (cb.diagram_kind) |dk| {
+                        try self.bw.writeAll(" diagram_kind=\"");
+                        try self.bw.writeAll(@tagName(dk));
+                        try self.bw.writeByte('"');
+                    }
+                }
                 try self.writeSpanAttrs(node);
                 try self.bw.writeByte('>');
                 try self.writeXmlText(cb.literal);

@@ -1173,7 +1173,19 @@ pub const BlockParser = struct {
                         var lang: []const u8 = decoded_info;
                         var attrs: []const node_type.Attribute = &.{};
 
-                        if (self.cfg.inline_attributes or self.cfg.profile == .pandoc) {
+                        const should_parse_attrs = blk: {
+                            if (self.cfg.inline_attributes or self.cfg.profile == .pandoc) break :blk true;
+                            if (self.cfg.diagrams) {
+                                if (std.mem.indexOfScalar(u8, decoded_info, '{')) |brace| {
+                                    const pre = text_util.trimAsciiSpacesTabs(decoded_info[0..brace]);
+                                    var w: usize = 0;
+                                    while (w < pre.len and pre[w] != ' ' and pre[w] != '\t') : (w += 1) {}
+                                    break :blk builtin_ext.classifyDiagramLanguage(pre[0..w]) != null;
+                                }
+                            }
+                            break :blk false;
+                        };
+                        if (should_parse_attrs) {
                             if (std.mem.indexOfScalar(u8, decoded_info, '{')) |brace| {
                                 if (try builtin_ext.parseAttributeBlock(self.doc.nodeAllocator(), decoded_info[brace..])) |ab| {
                                     attrs = ab.attributes;

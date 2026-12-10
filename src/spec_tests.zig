@@ -270,7 +270,8 @@ test "All 11 Compatibility Profiles have distinct real behavior" {
         const html = try markdown.markdownToHtml(allocator, "> [!NOTE]\n> Alert\n\n```mermaid\ngraph TD; A-->B;\n```\n\n$`a^2`$", .{ .profile = .gitlab }, .{});
         defer allocator.free(html);
         try std.testing.expect(std.mem.indexOf(u8, html, "markdown-alert-note") != null);
-        try std.testing.expect(std.mem.indexOf(u8, html, "data-diagram=\"mermaid\"") != null);
+        try std.testing.expect(std.mem.indexOf(u8, html, "markdown-diagram-mermaid") != null);
+        try std.testing.expect(std.mem.indexOf(u8, html, "data-diagram-engine=\"mermaid\"") != null);
         try std.testing.expect(std.mem.indexOf(u8, html, "math-inline") != null);
     }
 

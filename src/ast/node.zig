@@ -49,6 +49,14 @@ pub const CodeBlockData = struct {
     literal: []const u8 = "",
     attributes: []const Attribute = &.{},
     diagram_kind: ?DiagramKind = null,
+
+    /// Looks up a parsed fence attribute by key (e.g. `"id"`, `"class"`, `"title"`, `"theme"`).
+    pub fn findAttribute(self: CodeBlockData, key: []const u8) ?[]const u8 {
+        for (self.attributes) |attr| {
+            if (std.mem.eql(u8, attr.key, key)) return attr.value;
+        }
+        return null;
+    }
 };
 
 pub const HtmlBlockData = struct {
