@@ -1,0 +1,44 @@
+name: Bug Report
+description: Report a reproducible markdown.zig problem
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the [documentation](https://muhammad-fiaz.github.io/markdown.zig/) and search existing issues first.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the unexpected Markdown parse, AST, or rendering behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Include the Markdown input and the smallest Zig program that reproduces the issue.
+      render: zig
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual output
+      description: Include the expected and observed AST or HTML output.
+    validations:
+      required: true
+  - type: input
+    id: zig-version
+    attributes:
+      label: Zig version
+      description: Output of `zig version` (minimum 0.17.1).
+    validations:
+      required: true
+  - type: input
+    id: markdown-version
+    attributes:
+      label: markdown.zig version or commit
+    validations:
+      required: true

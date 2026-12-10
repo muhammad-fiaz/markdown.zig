@@ -1,0 +1,33 @@
+name: Feature Request
+description: Propose a parser, AST, renderer, or utility feature
+title: "[Feature]: "
+labels: ["enhancement", "triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: Describe what your application needs to do.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Explain the expected parsing, AST, or output behavior and provide a Markdown example if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: api
+    attributes:
+      label: Possible Zig API
+      render: zig
+    validations:
+      required: false
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and the documentation.
+          required: true

@@ -1,0 +1,25 @@
+name: Documentation Issue
+description: Report an inaccurate, incomplete, or unclear markdown.zig page
+title: "[Docs]: "
+labels: ["documentation", "triage"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Documentation page
+      description: Include the URL or page title.
+      placeholder: https://muhammad-fiaz.github.io/markdown.zig/guides/quick-start
+    validations:
+      required: true
+  - type: textarea
+    id: issue
+    attributes:
+      label: What is wrong or missing?
+    validations:
+      required: true
+  - type: textarea
+    id: improvement
+    attributes:
+      label: Suggested correction
+    validations:
+      required: false

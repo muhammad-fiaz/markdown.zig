@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://muhammad-fiaz.github.io/markdown.zig/
+    about: Read the official guides, API reference, and examples.
+  - name: Discussions / Q&A
+    url: https://github.com/muhammad-fiaz/markdown.zig/discussions
+    about: Ask questions, share ideas, and get community support.
