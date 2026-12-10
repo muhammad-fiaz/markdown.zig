@@ -1,0 +1,22 @@
+{
+  "name": "markdown.zig",
+  "short_name": "markdown.zig",
+  "description": "Modular Markdown parsing, AST, extension, formatting, and rendering library for Zig.",
+  "icons": [
+    {
+      "src": "/markdown.zig/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/markdown.zig/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#d97706",
+  "background_color": "#ffffff",
+  "display": "standalone",
+  "start_url": "/markdown.zig/",
+  "scope": "/markdown.zig/"
+}

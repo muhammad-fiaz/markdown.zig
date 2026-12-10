@@ -1,87 +1,108 @@
 ---
 layout: home
-title: Native Terminal User Interfaces for Zig
-description: tui.zig is a production-ready terminal user interface library written cleanly in Zig 0.17.0+ with double-buffered diff rendering, explicit allocators, OKLCH Color palettes, 40+ widgets, and pure Zig media viewers.
-keywords: zig, zig 0.17.0, tui.zig, terminal ui, zig tui framework, OKLCH oklch, cross-platform terminal, custom widgets
+title: Modular Markdown Engine for Zig
+description: markdown.zig v0.0.1 is a modular Markdown parsing, AST, extension, formatting, and rendering library written in native Zig with explicit allocators and caller-controlled I/O.
+keywords: zig, zig 0.17, markdown.zig, commonmark, gfm, ast, markdown parser, markdown formatter, markdown renderer
 
 hero:
-  name: tui.zig
-  text: Native Terminal UIs in Pure Zig
-  tagline: Double-buffered diff rendering, explicit allocators, constraint layouts, OKLCH Color palettes, 40+ composable widgets, i18n, and native media viewers built for Zig 0.17.0+.
+  name: markdown.zig
+  text: Modular Markdown Engine in Native Zig
+  tagline: Complete CommonMark, GFM, multi-dialect parsing, owned AST traversal, formatting, custom extensions, and multi-format rendering with explicit allocators and zero hidden I/O (v0.0.1, MIT).
   actions:
     - theme: brand
       text: Get Started
       link: /guides/getting-started
     - theme: alt
-      text: Explore Widgets & Examples
-      link: /examples/
+      text: Installation
+      link: /guides/installation
     - theme: alt
       text: API Reference
       link: /api/
+    - theme: alt
+      text: GitHub
+      link: https://github.com/muhammad-fiaz/markdown.zig
 
 features:
-  - icon: ⚡
-    title: Zero Steady-State Frame Allocations
-    details: Double-buffered cell grids and capacity-retaining scratch arenas render interactive interfaces smoothly without heap churn between redraws.
-  - icon: 📐
-    title: Constraint Solver & Responsive Splits
-    details: Mix fixed lengths, percentages, ratios, min/max bounds, weighted fills, flex spacing, and responsive breakpoints with zero hidden allocations.
-  - icon: 🖥️
-    title: Native Cross-Platform Backends
-    details: Uses Win32 Console APIs on Windows and native POSIX termios/poll/TIOCGWINSZ/SIGWINCH on Linux, macOS, and BSD (32-bit & 64-bit), plus headless memory rendering.
-  - icon: 🎨
-    title: OKLCH Color & 17 Themes
-    details: Built-in TrueColor RGB/HSL/HSV/Hex/OKLCH colors, official OKLCH Color color families, perceptual ANSI-256/16 degradation, and 17 built-in theme presets.
   - icon: 🧩
-    title: 40+ Widgets, App Shell Layouts & Media
-    details: Panels, Navbar, Left/Right RTL Sidebar, DropdownMenu, StatusBar, Markdown, Tables, Pie/Area/Step Charts, Heatmaps, Log/Diff Viewers, TerminalView, Custom Fonts, and Locale i18n.
-  - icon: 🧪
-    title: Deterministic Headless Verification
-    details: Inject synthetic key, mouse, paste, and resize events and inspect screen snapshots or cursor state directly inside std.testing or --headless CI binaries.
+    title: CommonMark, GFM & Dialect Profiles
+    details: Supports CommonMark, GitHub Flavored Markdown (tables, task lists, strikethrough, autolinks, alerts), plus configurable dialect profiles and optional extensions.
+  - icon: 🌳
+    title: Owned Reusable AST
+    details: Parses Markdown into a structured, caller-owned AST with source positions, link references, footnotes, TOC entries, visitors, and extraction helpers.
+  - icon: 🎨
+    title: Multi-Format Rendering & Formatting
+    details: Render the same AST to HTML, XHTML, plain text, normalized Markdown/GFM, XML, JSON, ANSI terminal output, BBCode, LaTeX, Typst, reStructuredText, or custom formats.
+  - icon: 🔌
+    title: First-Class Custom Extensions
+    details: Register custom block parsers, inline parsers, delimiter rules, AST node payloads, and custom renderers from external Zig packages without modifying library internals.
+  - icon: 🧠
+    title: Explicit Allocators & Zero Hidden I/O
+    details: Every allocating API accepts a caller-supplied std.mem.Allocator. No hidden global allocators, no filesystem reads, and no implicit stdout/stderr writes.
+  - icon: 🛡️
+    title: Safety Policies & Resource Limits
+    details: Built-in raw HTML policies, URL scheme validation, configurable nesting/node/input limits, and strict UTF-8 handling for untrusted Markdown.
 ---
+
+## Introduction
+
+**markdown.zig** (`v0.0.1`) is a standalone Markdown processing library written in native Zig (`0.17.1+`). Instead of acting as a one-shot string-to-HTML converter, it separates parsing, AST representation, validation, formatting, extension dispatch, and rendering into independent, composable stages.
+
+Use `markdown.zig` when your application needs:
+
+- Reliable CommonMark and GitHub Flavored Markdown (GFM) parsing into a reusable AST.
+- Safe HTML generation for untrusted user content with explicit URL and raw HTML policies.
+- Plain-text extraction, heading/link/image indexing, or structural AST transformations.
+- Dialect-aware Markdown formatting and normalization.
+- Custom domain syntax (callouts, directives, tags, or custom AST nodes) packaged cleanly as Zig modules.
+- Deterministic memory management and caller-controlled I/O without C dependencies or JavaScript tooling.
 
 ## Quick Example
 
+This minimal example parses Markdown into an owned `Document`, renders HTML using `.{}` defaults, and frees all memory explicitly:
+
 ```zig
 const std = @import("std");
-const tui = @import("tui");
+const markdown = @import("markdown");
 
-const State = struct {
-    progress: f64 = 0.65,
-};
+pub fn main() !void {
+    var gpa: std.heap.DebugAllocator(.{}) = .init;
+    defer std.debug.assert(gpa.deinit() == .ok);
+    const allocator = gpa.allocator();
 
-fn render(state: *State, ui: *tui.Ui) !void {
-    ui.fillThemeSurface();
-    const layout = ui.rows(3, .{ .{ .length = 1 }, .{ .fill = 1 }, .{ .length = 1 } }, .{});
+    const source = "# Hello\n\n**Markdown** in Zig with [links](https://ziglang.org).\n";
 
-    var hdr = layout[0];
-    hdr.header(.{ .title = "tui.zig", .subtitle = "Overview", .right = "v" ++ tui.version }, hdr.area);
+    const document = try markdown.parse(allocator, source, .{});
+    defer document.deinit(allocator);
 
-    var body = layout[1].margin(tui.Margin.uniform(1));
-    try body.panel(.{ .title = "Status", .focused = true, .padding = tui.Padding.uniform(1) }, body.area, state, struct {
-        fn draw(st: *State, p: *tui.Ui) !void {
-            try p.paragraph(.{
-                .raw = "Declarative flat helpers or structured widgets over the exact same double-buffered cell grid.",
-                .wrap = .word,
-            }, null);
-            p.space(1);
-            try p.gauge(.{ .ratio = st.progress, .label = "Build 65%" }, null);
-        }
-    }.draw);
+    const html = try markdown.renderHtml(allocator, &document, .{});
+    defer allocator.free(html);
 
-    var ft = layout[2];
-    ft.statusBar(.{
-        .left = &.{.{ .text = "READY", .badge = true }},
-        .right = &.{.{ .text = "q / Esc Quit" }},
-    }, ft.area);
-}
-
-pub fn main(init: std.process.Init) !void {
-    var app = try tui.init(init.gpa, .{ .io = init.io });
-    defer app.deinit();
-
-    var state = State{};
-    try app.enter();
-    try app.run(&state, .{ .render = render });
+    std.debug.print("{s}", .{html});
 }
 ```
+
+## Implemented Capabilities in v0.0.1
+
+- **Parsing**: Core CommonMark blocks and inlines, GFM extensions (`tables`, `task_lists`, `strikethrough`, `autolinks`, `disallowed_raw_html`, `alerts`), and optional built-in syntax (`footnotes`, `heading_attributes`, `custom_containers`, `admonitions`, `definition_lists`, `superscript`, `subscript`, `highlight`, `inserted_text`, `emoji_shortcodes`, `math`, `frontmatter`, `abbreviations`, `citations`, `smart_punctuation`, `wiki_links`, `inline_attributes`, `directives`, `raw_tex`, `diagrams`, `toc_marker`).
+- **AST & Inspection**: `Document`, `Node`, `walk`, `walkMut`, `Visitor`, `MutVisitor`, `collectPlainText`, `extractHeadings`, `extractLinks`, `extractImages`, and `countNodes`.
+- **Renderers & Formatters**: `renderHtml`, `renderXhtml`, `renderText`, `renderMarkdown`, `renderXml`, `renderJson`, `renderTerminal`, `renderBbcode`, `renderLatex`, `renderTypst`, `renderRst`, `renderFormat`, `renderCustom`, plus writer variants (`writeHtml`, `writeXhtml`, `writeText`, `writeMarkdown`, `writeXml`, `writeJson`, `writeTerminal`, `writeBbcode`, `writeLatex`, `writeTypst`, `writeRst`, `writeCustom`).
+- **Extensions**: `ExtensionRegistry` with priority ordering, conflict policies, custom block/inline parsers, delimiter rules, and `ExtensionNodeData` payloads.
+- **Validation & Diagnostics**: Structured `.{}` configuration validation (`validateParse`, `validateHtml`, `validateSecurity`, `validateLimits`, and related validators) and `DiagnosticList`.
+
+## Practical Use Cases
+
+`markdown.zig` provides the core parsing, AST, and rendering building blocks for:
+
+- Documentation pipelines and static site generators
+- Markdown editors, linters, and formatters
+- GitHub README and issue/comment processors
+- Content management systems and knowledge bases
+- Server-side Markdown rendering and sanitization pipelines
+- AI document ingestion, chunking, and plain-text extraction tools
+
+## Next Steps
+
+- [Install markdown.zig](/guides/installation) via Zig's package manager, GitHub release, or local path.
+- Follow the [Getting Started guide](/guides/getting-started) to build your first Zig program.
+- Browse the [API Reference](/api/) and [Examples](/examples/).
+- Review [Contributing](/contributing), [Security](/security), and the [MIT License](/license).

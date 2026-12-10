@@ -1,108 +1,68 @@
 import { defineConfig } from 'vitepress'
 
+const BASE_PATH = '/markdown.zig/'
 const SITE_URL = 'https://muhammad-fiaz.github.io/markdown.zig'
-const REPOSITORY_URL = 'https://github.com/muhammad-fiaz/markdown.zig'
-
+const REPO_URL = 'https://github.com/muhammad-fiaz/markdown.zig'
+const OG_IMAGE = `${SITE_URL}/android-chrome-512x512.png`
 const GA_ID = 'G-6BVYCRK57P'
 const GTM_ID = 'GTM-P4M9T8ZR'
 const ADSENSE_CLIENT_ID = 'ca-pub-2040560600290490'
 const CLARITY_ID = 'z5vdzih779'
 
-const DEFAULT_KEYWORDS = [
-  'zig',
-  'zig 0.17',
-  'markdown',
-  'markdown parser',
-  'markdown library',
-  'markdown to html',
-  'commonmark',
-  'commonmark parser',
-  'github flavored markdown',
-  'gfm',
-  'markdown ast',
-  'markdown renderer',
-  'html renderer',
-  'native zig library',
-  'zig markdown parser',
-  'markdown compiler',
-  'markdown specification'
-].join(', ')
-
-const SITE_DESCRIPTION =
-  'A native Zig Markdown library implementing CommonMark and GitHub Flavored Markdown, with an owned AST, HTML rendering, plain-text conversion, and explicit memory management.'
-
-const websiteJsonLd = JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'markdown.zig',
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Cross-platform',
-  programmingLanguage: 'Zig',
-  license: 'https://opensource.org/licenses/MIT',
-  url: `${SITE_URL}/`,
-  codeRepository: REPOSITORY_URL,
-  author: {
-    '@type': 'Person',
-    name: 'Muhammad Fiaz',
-    url: 'https://github.com/muhammad-fiaz'
-  },
-  publisher: {
-    '@type': 'Person',
-    name: 'Muhammad Fiaz',
-    url: 'https://github.com/muhammad-fiaz'
-  },
-  description: SITE_DESCRIPTION,
-  keywords: DEFAULT_KEYWORDS
-})
-
 export default defineConfig({
-  title: 'markdown.zig',
-  titleTemplate: ':title | markdown.zig',
-
-  description: SITE_DESCRIPTION,
-
-  base: '/markdown.zig/',
   lang: 'en-US',
-  cleanUrls: false,
+  title: 'markdown.zig',
+  description: 'A modular, production-ready Markdown parsing, AST, extension, formatting, and rendering library written in native Zig.',
+  base: BASE_PATH,
+  cleanUrls: true,
   lastUpdated: true,
 
   sitemap: {
-    hostname: `${SITE_URL}/`,
-    transformItems: (items) =>
-      items.map((item) => ({
-        ...item,
-        url: item.url.startsWith('http')
-          ? item.url
-          : `${SITE_URL}/${item.url.replace(/^\/+/, '')}`
-      }))
-  },
-
-  markdown: {
-    theme: {
-      light: 'github-light',
-      dark: 'one-dark-pro'
-    },
-    lineNumbers: true
+    hostname: SITE_URL
   },
 
   head: [
-    ['meta', { name: 'theme-color', content: '#4f46e5' }],
+    ['meta', { name: 'viewport', content: 'width=device-width, initial-scale=1.0' }],
+    ['meta', { name: 'theme-color', content: '#d97706' }],
+    ['meta', { name: 'author', content: 'Muhammad Fiaz <contact@muhammadfiaz.com>' }],
+    [
+      'meta',
+      {
+        name: 'keywords',
+        content: 'zig, zig 0.17, markdown, commonmark, gfm, ast, markdown parser, markdown renderer, markdown formatter, zig library'
+      }
+    ],
     ['meta', { name: 'robots', content: 'index, follow' }],
-    ['meta', { name: 'author', content: 'Muhammad Fiaz' }],
-    ['meta', { name: 'publisher', content: 'Muhammad Fiaz' }],
-    ['meta', { name: 'keywords', content: DEFAULT_KEYWORDS }],
-    ['meta', { name: 'google-adsense-account', content: ADSENSE_CLIENT_ID }],
-
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/markdown.zig/favicon.svg' }],
-
+    ['link', { rel: 'icon', href: `${BASE_PATH}favicon.ico` }],
+    ['link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: `${BASE_PATH}favicon-32x32.png` }],
+    ['link', { rel: 'icon', type: 'image/png', sizes: '16x16', href: `${BASE_PATH}favicon-16x16.png` }],
+    ['link', { rel: 'apple-touch-icon', sizes: '180x180', href: `${BASE_PATH}apple-touch-icon.png` }],
+    ['link', { rel: 'manifest', href: `${BASE_PATH}site.webmanifest` }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'markdown.zig' }],
-    ['meta', { property: 'og:image', content: `${SITE_URL}/og-image.svg` }],
-
+    ['meta', { property: 'og:title', content: 'markdown.zig - Modular Markdown Engine for Zig' }],
+    [
+      'meta',
+      {
+        property: 'og:description',
+        content: 'A modular, production-ready Markdown parsing, AST, extension, formatting, and rendering library written in native Zig with explicit allocators and caller-controlled I/O.'
+      }
+    ],
+    ['meta', { property: 'og:url', content: `${SITE_URL}/` }],
+    ['meta', { property: 'og:image', content: OG_IMAGE }],
+    ['meta', { property: 'og:locale', content: 'en_US' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:image', content: `${SITE_URL}/og-image.svg` }],
-
-    // Google AdSense
+    ['meta', { name: 'twitter:site', content: '@muhammadfiaz_' }],
+    ['meta', { name: 'twitter:creator', content: '@muhammadfiaz_' }],
+    ['meta', { name: 'twitter:title', content: 'markdown.zig - Modular Markdown Engine for Zig' }],
+    [
+      'meta',
+      {
+        name: 'twitter:description',
+        content: 'CommonMark, GFM, multi-dialect Markdown parsing, AST traversal, formatting, custom extensions, and multi-format rendering in native Zig.'
+      }
+    ],
+    ['meta', { name: 'twitter:image', content: OG_IMAGE }],
     [
       'script',
       {
@@ -111,19 +71,11 @@ export default defineConfig({
         crossorigin: 'anonymous'
       }
     ],
-
-    // Google Tag Manager
     [
       'script',
       {},
-      `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;
-      j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
-      f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`
+      `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`
     ],
-
-    // Google Analytics 4
     [
       'script',
       {
@@ -134,154 +86,94 @@ export default defineConfig({
     [
       'script',
       {},
-      `window.dataLayer=window.dataLayer||[];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js',new Date());
-      gtag('config','${GA_ID}');`
+      `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');`
     ],
-
-    // Microsoft Clarity
     [
       'script',
-      { type: 'text/javascript' },
-      `(function(c,l,a,r,i,t,y){
-      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-      t=l.createElement(r);t.async=1;
-      t.src='https://www.clarity.ms/tag/'+i;
-      y=l.getElementsByTagName(r)[0];
-      y.parentNode.insertBefore(t,y);
-      })(window,document,'clarity','script','${CLARITY_ID}');`
+      {},
+      `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${CLARITY_ID}");`
     ],
-
-    // Website structured data
-    ['script', { type: 'application/ld+json' }, websiteJsonLd]
+    [
+      'script',
+      { type: 'application/ld+json' },
+      JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: 'markdown.zig',
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'Linux, Windows, macOS',
+        programmingLanguage: 'Zig',
+        softwareVersion: '0.0.1',
+        datePublished: '2026',
+        copyrightYear: 2026,
+        license: 'https://opensource.org/licenses/MIT',
+        url: `${SITE_URL}/`,
+        codeRepository: REPO_URL,
+        author: {
+          '@type': 'Person',
+          name: 'Muhammad Fiaz',
+          email: 'contact@muhammadfiaz.com',
+          url: 'https://github.com/muhammad-fiaz',
+          sameAs: [
+            'https://github.com/muhammad-fiaz',
+            'https://twitter.com/muhammadfiaz_',
+            'https://www.linkedin.com/in/muhammad-fiaz-/'
+          ]
+        },
+        publisher: {
+          '@type': 'Person',
+          name: 'Muhammad Fiaz',
+          email: 'contact@muhammadfiaz.com',
+          url: 'https://github.com/muhammad-fiaz',
+          sameAs: [
+            'https://github.com/muhammad-fiaz',
+            'https://twitter.com/muhammadfiaz_',
+            'https://www.linkedin.com/in/muhammad-fiaz-/'
+          ]
+        }
+      })
+    ]
   ],
 
-  transformHead({ pageData }) {
-    const cleanPath = pageData.relativePath
-      .replace(/index\.md$/, '')
-      .replace(/\.md$/, '')
-
-    const canonical = cleanPath
-      ? `${SITE_URL}/${cleanPath}`
-      : `${SITE_URL}/`
-
-    const pageTitle =
-      pageData.frontmatter.title ||
-      pageData.title ||
-      'markdown.zig'
-
-    const pageDesc =
+  transformPageData(pageData) {
+    const relativePath = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
+    const canonical = `${SITE_URL}/${relativePath}`
+    const title = pageData.frontmatter.title
+      ? `${pageData.frontmatter.title} | markdown.zig`
+      : 'markdown.zig - Modular Markdown Engine for Zig'
+    const description =
       pageData.frontmatter.description ||
-      pageData.description ||
-      SITE_DESCRIPTION
+      'Modular Markdown parsing, AST, extension, formatting, and rendering library written in native Zig.'
 
-    const pageKeywords =
-      pageData.frontmatter.keywords ||
-      DEFAULT_KEYWORDS
-
-    const breadcrumbJsonLd = JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        {
-          '@type': 'ListItem',
-          position: 1,
-          name: 'markdown.zig',
-          item: `${SITE_URL}/`
-        },
-        ...(cleanPath
-          ? [
-              {
-                '@type': 'ListItem',
-                position: 2,
-                name: pageTitle,
-                item: canonical
-              }
-            ]
-          : [])
-      ]
-    })
-
-    return [
+    pageData.frontmatter.head ??= []
+    pageData.frontmatter.head.push(
       ['link', { rel: 'canonical', href: canonical }],
-
-      ['meta', { name: 'description', content: pageDesc }],
-      ['meta', { name: 'keywords', content: pageKeywords }],
-
+      ['meta', { property: 'og:title', content: title }],
+      ['meta', { property: 'og:description', content: description }],
       ['meta', { property: 'og:url', content: canonical }],
-      ['meta', { property: 'og:title', content: `${pageTitle} | markdown.zig` }],
-      ['meta', { property: 'og:description', content: pageDesc }],
-
-      ['meta', { name: 'twitter:title', content: `${pageTitle} | markdown.zig` }],
-      ['meta', { name: 'twitter:description', content: pageDesc }],
-
-      ['script', { type: 'application/ld+json' }, breadcrumbJsonLd]
-    ]
+      ['meta', { name: 'twitter:title', content: title }],
+      ['meta', { name: 'twitter:description', content: description }]
+    )
   },
 
   themeConfig: {
+    logo: '/android-chrome-192x192.png',
     siteTitle: 'markdown.zig',
-
-    logo: '/markdown.zig/favicon.svg',
-
-    search: {
-      provider: 'local'
-    },
-
-    editLink: {
-      pattern: `${REPOSITORY_URL}/edit/main/docs/:path`,
-      text: 'Edit this page on GitHub'
-    },
 
     nav: [
       { text: 'Home', link: '/' },
-
+      { text: 'Guides', link: '/guides/', activeMatch: '/guides/' },
+      { text: 'API Reference', link: '/api/', activeMatch: '/api/' },
+      { text: 'Examples', link: '/examples/', activeMatch: '/examples/' },
       {
-        text: 'Guides',
-        link: '/guides/getting-started',
-        activeMatch: '/guides/'
-      },
-
-      {
-        text: 'Examples',
-        link: '/examples/',
-        activeMatch: '/examples/'
-      },
-
-      {
-        text: 'API Reference',
-        link: '/api/',
-        activeMatch: '/api/'
-      },
-
-      {
-        text: 'Support',
+        text: 'v0.0.1',
         items: [
-          {
-            text: 'GitHub Sponsors',
-            link: 'https://github.com/sponsors/muhammad-fiaz'
-          },
-          {
-            text: 'Donate',
-            link: 'https://pay.muhammadfiaz.com'
-          },
-          {
-            text: 'Support & Sponsoring',
-            link: '/support'
-          },
-          {
-            text: 'Contributing',
-            link: `${REPOSITORY_URL}/blob/main/CONTRIBUTING.md`
-          },
-          {
-            text: 'Security Policy',
-            link: '/security'
-          },
-          {
-            text: 'MIT License',
-            link: '/license'
-          }
+          { text: 'Installation', link: '/guides/installation' },
+          { text: 'Contributing', link: '/contributing' },
+          { text: 'Security', link: '/security' },
+          { text: 'Support', link: '/support' },
+          { text: 'License', link: '/license' },
+          { text: 'GitHub Releases', link: `${REPO_URL}/releases` }
         ]
       }
     ],
@@ -291,98 +183,98 @@ export default defineConfig({
         {
           text: 'Introduction',
           items: [
-            { text: 'Getting Started', link: '/guides/getting-started' },
-            { text: 'Installation & Build Setup', link: '/guides/installation' },
-            { text: 'Architecture Overview', link: '/guides/architecture' },
-            { text: 'Supported Specifications', link: '/guides/specifications' }
+            { text: 'Guides Overview', link: '/guides/' },
+            { text: 'Installation', link: '/guides/installation' },
+            { text: 'Getting Started', link: '/guides/getting-started' }
           ]
         },
-
         {
-          text: 'Markdown Parsing',
+          text: 'Core Concepts',
           items: [
-            { text: 'Parsing Overview', link: '/guides/parsing' },
-            { text: 'Block Parsing', link: '/guides/block-parsing' },
-            { text: 'Inline Parsing', link: '/guides/inline-parsing' },
-            { text: 'CommonMark Syntax', link: '/guides/commonmark' },
-            { text: 'GitHub Flavored Markdown', link: '/guides/github-flavored-markdown' },
-            { text: 'References & Links', link: '/guides/references-and-links' },
-            { text: 'Extensions & Options', link: '/guides/extensions' }
+            { text: 'Parsing', link: '/guides/parsing' },
+            { text: 'Configuration', link: '/guides/configuration' },
+            { text: 'Markdown Dialects', link: '/guides/dialects' },
+            { text: 'Rendering', link: '/guides/rendering' },
+            { text: 'Formatting', link: '/guides/formatting' },
+            { text: 'AST & Traversal', link: '/guides/ast' }
           ]
         },
-
         {
-          text: 'AST & Rendering',
+          text: 'Extensibility & Operations',
           items: [
-            { text: 'AST Overview', link: '/guides/ast' },
-            { text: 'Document & Node Types', link: '/guides/ast-nodes' },
-            { text: 'AST Traversal', link: '/guides/ast-traversal' },
-            { text: 'HTML Rendering', link: '/guides/html-rendering' },
-            { text: 'Plain Text Extraction', link: '/guides/plain-text' },
-            { text: 'Source Positions', link: '/guides/source-positions' }
-          ]
-        },
-
-        {
-          text: 'Quality & Security',
-          items: [
-            { text: 'Memory Management', link: '/guides/memory-management' },
-            { text: 'Security & HTML Escaping', link: '/guides/security' },
-            { text: 'Resource Limits', link: '/guides/resource-limits' },
-            { text: 'Testing & Specification Compliance', link: '/guides/testing' },
+            { text: 'Custom Extensions', link: '/guides/extensions' },
+            { text: 'Memory Management & I/O', link: '/guides/memory-management' },
+            { text: 'Error Handling & Diagnostics', link: '/guides/error-handling' },
+            { text: 'Security', link: '/guides/security' },
             { text: 'Performance', link: '/guides/performance' },
-            { text: 'Troubleshooting', link: '/guides/troubleshooting' },
-            { text: 'FAQ', link: '/guides/faq' }
+            { text: 'Migration', link: '/guides/migration' },
+            { text: 'Troubleshooting', link: '/guides/troubleshooting' }
           ]
         }
       ],
-
-      '/examples/': [
-        {
-          text: 'Examples',
-          items: [
-            { text: 'Examples Overview', link: '/examples/' },
-            { text: 'Basic Markdown to HTML', link: '/examples/basic-html' },
-            { text: 'CommonMark Features', link: '/examples/commonmark' },
-            { text: 'GFM Tables & Task Lists', link: '/examples/gfm' },
-            { text: 'Parsing into an AST', link: '/examples/ast' },
-            { text: 'Traversing the AST', link: '/examples/ast-traversal' },
-            { text: 'Plain Text Extraction', link: '/examples/plain-text' },
-            { text: 'Custom Parser Options', link: '/examples/options' },
-            { text: 'Safe HTML Rendering', link: '/examples/safe-html' },
-            { text: 'Resource Limits', link: '/examples/resource-limits' }
-          ]
-        }
-      ],
-
       '/api/': [
         {
           text: 'API Reference',
           items: [
-            { text: 'Overview & Conventions', link: '/api/' },
-            { text: 'Markdown Configuration', link: '/api/markdown' },
-            { text: 'Parser & Options', link: '/api/parser' },
-            { text: 'Document & AST', link: '/api/ast' },
-            { text: 'Node Types', link: '/api/nodes' },
-            { text: 'HTML Renderer', link: '/api/html' },
-            { text: 'Plain Text Utilities', link: '/api/plain-text' },
-            { text: 'Validation & Utilities', link: '/api/utilities' },
-            { text: 'Errors & Resource Limits', link: '/api/errors' }
+            { text: 'Overview', link: '/api/' },
+            { text: 'Parser', link: '/api/parser' },
+            { text: 'AST & Traversal', link: '/api/ast' },
+            { text: 'Renderers', link: '/api/renderer' },
+            { text: 'Formatter', link: '/api/formatter' },
+            { text: 'Configuration & Validation', link: '/api/config' },
+            { text: 'Extensions', link: '/api/extensions' },
+            { text: 'Diagnostics & Errors', link: '/api/diagnostics' },
+            { text: 'Memory & Ownership', link: '/api/memory' }
+          ]
+        }
+      ],
+      '/examples/': [
+        {
+          text: 'Examples',
+          items: [
+            { text: 'Overview', link: '/examples/' },
+            { text: 'Basic Parsing', link: '/examples/basic' },
+            { text: 'GitHub Flavored Markdown', link: '/examples/github-flavored-markdown' },
+            { text: 'HTML Rendering & Safety', link: '/examples/html-rendering' },
+            { text: 'Plain-Text Extraction', link: '/examples/plain-text' },
+            { text: 'AST Inspection', link: '/examples/ast-inspection' },
+            { text: 'Markdown Formatting', link: '/examples/formatting' },
+            { text: 'Custom Extensions', link: '/examples/custom-extensions' },
+            { text: 'Custom Renderer & Writers', link: '/examples/custom-renderer' }
           ]
         }
       ]
     },
 
+    search: {
+      provider: 'local'
+    },
+
     socialLinks: [
-      {
-        icon: 'github',
-        link: REPOSITORY_URL
-      }
+      { icon: 'github', link: REPO_URL },
+      { icon: 'x', link: 'https://twitter.com/muhammadfiaz_' },
+      { icon: 'linkedin', link: 'https://www.linkedin.com/in/muhammad-fiaz-/' }
     ],
 
+    editLink: {
+      pattern: `${REPO_URL}/edit/main/docs/:path`,
+      text: 'Edit this page on GitHub'
+    },
+
+    docFooter: {
+      prev: 'Previous',
+      next: 'Next'
+    },
+
+    outline: {
+      level: [2, 3],
+      label: 'On this page'
+    },
+
     footer: {
-      message: 'Released under the <a href="/markdown.zig/license">MIT License</a>.',
-      copyright: 'Copyright © 2026 Muhammad Fiaz'
+      message:
+        '<a href="/markdown.zig/support">Support</a> | <a href="/markdown.zig/security">Security</a> | <a href="/markdown.zig/license">License</a>',
+      copyright: 'Copyright © 2026 Muhammad Fiaz. Released under the MIT License.'
     }
   }
 })

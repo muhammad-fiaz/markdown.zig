@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://muhammad-fiaz.github.io/tui.zig/sitemap.xml
+Sitemap: https://muhammad-fiaz.github.io/markdown.zig/sitemap.xml

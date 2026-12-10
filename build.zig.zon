@@ -1,12 +1,17 @@
 .{
     .name = .markdown,
 
-    .version = "0.0.0",
+    .version = "0.0.1",
 
     .fingerprint = 0x96be88e3b36c67c6,
     .minimum_zig_version = "0.17.1",
 
-    .dependencies = .{},
+    .dependencies = .{
+        .zigantic = .{
+            .url = "https://github.com/muhammad-fiaz/zigantic/archive/refs/tags/0.0.5.tar.gz",
+            .hash = "zigantic-0.0.5-WxjFiPstBgCV1Rf0dBQyMXz8lP_gs4-QDIAajK0i1ZCr",
+        },
+    },
 
     .paths = .{
         "build.zig",
