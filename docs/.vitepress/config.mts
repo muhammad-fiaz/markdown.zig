@@ -12,7 +12,8 @@ const CLARITY_ID = 'z5vdzih779'
 export default defineConfig({
   lang: 'en-US',
   title: 'markdown.zig',
-  description: 'A modular, production-ready Markdown parsing, AST, extension, formatting, and rendering library written in native Zig.',
+  titleTemplate: ':title | markdown.zig',
+  description: 'Modern Markdown parser, owned AST, extension framework, formatter, and multi-format renderer written in native Zig.',
   base: BASE_PATH,
   cleanUrls: false,
   lastUpdated: true,
@@ -136,14 +137,18 @@ export default defineConfig({
   ],
 
   transformPageData(pageData) {
-    const relativePath = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
+    const isIndex = /(^|\/)index\.md$/.test(pageData.relativePath)
+    const relativePath = isIndex
+      ? pageData.relativePath.replace(/(^|\/)index\.md$/, '$1')
+      : pageData.relativePath.replace(/\.md$/, '.html')
     const canonical = `${SITE_URL}/${relativePath}`
     const title = pageData.frontmatter.title
       ? `${pageData.frontmatter.title} | markdown.zig`
-      : 'markdown.zig - Modular Markdown Engine for Zig'
+      : 'Modern Markdown Parser and Renderer for Zig | markdown.zig'
     const description =
       pageData.frontmatter.description ||
-      'Modular Markdown parsing, AST, extension, formatting, and rendering library written in native Zig.'
+      'Modern Markdown parser, owned AST, extension framework, formatter, and multi-format renderer written in native Zig.'
+    const keywords = pageData.frontmatter.keywords
 
     pageData.frontmatter.head ??= []
     pageData.frontmatter.head.push(
@@ -154,6 +159,9 @@ export default defineConfig({
       ['meta', { name: 'twitter:title', content: title }],
       ['meta', { name: 'twitter:description', content: description }]
     )
+    if (typeof keywords === 'string' && keywords.length > 0) {
+      pageData.frontmatter.head.push(['meta', { name: 'keywords', content: keywords }])
+    }
   },
 
   themeConfig: {

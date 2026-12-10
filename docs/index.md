@@ -1,8 +1,8 @@
 ---
 layout: home
-title: Modular Markdown Engine for Zig
-description: markdown.zig v0.0.1 is a modular Markdown parsing, AST, extension, formatting, and rendering library written in native Zig with explicit allocators and caller-controlled I/O.
-keywords: zig, zig 0.17, markdown.zig, commonmark, gfm, ast, markdown parser, markdown formatter, markdown renderer
+title: Modern Markdown Parser and Renderer for Zig
+description: markdown.zig is a modular, production-ready Markdown parser, AST, formatter, extension framework, and multi-format renderer written in native Zig with explicit allocators and caller-controlled I/O.
+keywords: zig, zig 0.17, markdown.zig, markdown parser, markdown renderer, commonmark, gfm, ast, markdown formatter, mermaid zig, custom extensions
 
 hero:
   name: markdown.zig
