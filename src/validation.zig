@@ -147,7 +147,7 @@ pub fn validateSchema(
 /// Fast-path allocation-free check using a stack scratch buffer; converts any issue to `error.InvalidConfiguration`.
 pub fn checkSchemaFast(comptime Schema: type, value: Schema.Value) ValidationError!void {
     var buf: [8192]u8 = undefined;
-    const issue = z.checkFirst(Schema, value, &buf, .{}) catch return error.OutOfMemory;
+    const issue = try z.checkFirst(Schema, value, &buf, .{});
     if (issue != null) return error.InvalidConfiguration;
 }
 
@@ -208,6 +208,36 @@ pub fn validateXml(allocator: std.mem.Allocator, opts: XmlOptions) std.mem.Alloc
 /// Validates reStructuredText renderer configuration passed as `.{ ... }` and returns a structured `ValidationReport` owned by caller.
 pub fn validateRst(allocator: std.mem.Allocator, opts: RstOptions) std.mem.Allocator.Error!ValidationReport {
     return validateSchema(RstOptionsSchema, allocator, opts);
+}
+
+/// Validates XHTML renderer configuration passed as `.{ ... }` and returns a structured `ValidationReport` owned by caller.
+pub fn validateXhtml(allocator: std.mem.Allocator, opts: XhtmlOptions) std.mem.Allocator.Error!ValidationReport {
+    return validateSchema(XhtmlOptionsSchema, allocator, opts);
+}
+
+/// Validates plain-text renderer configuration passed as `.{ ... }` and returns a structured `ValidationReport` owned by caller.
+pub fn validateText(allocator: std.mem.Allocator, opts: TextOptions) std.mem.Allocator.Error!ValidationReport {
+    return validateSchema(TextOptionsSchema, allocator, opts);
+}
+
+/// Validates Markdown/GFM formatter configuration passed as `.{ ... }` and returns a structured `ValidationReport` owned by caller.
+pub fn validateMarkdown(allocator: std.mem.Allocator, opts: MarkdownRenderOptions) std.mem.Allocator.Error!ValidationReport {
+    return validateSchema(MarkdownRenderOptionsSchema, allocator, opts);
+}
+
+/// Validates BBCode renderer configuration passed as `.{ ... }` and returns a structured `ValidationReport` owned by caller.
+pub fn validateBbcode(allocator: std.mem.Allocator, opts: BbcodeOptions) std.mem.Allocator.Error!ValidationReport {
+    return validateSchema(BbcodeOptionsSchema, allocator, opts);
+}
+
+/// Validates LaTeX renderer configuration passed as `.{ ... }` and returns a structured `ValidationReport` owned by caller.
+pub fn validateLatex(allocator: std.mem.Allocator, opts: LatexOptions) std.mem.Allocator.Error!ValidationReport {
+    return validateSchema(LatexOptionsSchema, allocator, opts);
+}
+
+/// Validates Typst renderer configuration passed as `.{ ... }` and returns a structured `ValidationReport` owned by caller.
+pub fn validateTypst(allocator: std.mem.Allocator, opts: TypstOptions) std.mem.Allocator.Error!ValidationReport {
+    return validateSchema(TypstOptionsSchema, allocator, opts);
 }
 
 /// Validates an `ExtensionRegistry` and all registered extension configs.

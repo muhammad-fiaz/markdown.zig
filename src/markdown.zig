@@ -87,6 +87,12 @@ pub const validateJson = validation_mod.validateJson;
 pub const validateTerminal = validation_mod.validateTerminal;
 pub const validateXml = validation_mod.validateXml;
 pub const validateRst = validation_mod.validateRst;
+pub const validateXhtml = validation_mod.validateXhtml;
+pub const validateText = validation_mod.validateText;
+pub const validateMarkdown = validation_mod.validateMarkdown;
+pub const validateBbcode = validation_mod.validateBbcode;
+pub const validateLatex = validation_mod.validateLatex;
+pub const validateTypst = validation_mod.validateTypst;
 pub const validateRegistry = validation_mod.validateRegistry;
 pub const validateCustomConfig = validation_mod.validateCustomConfig;
 

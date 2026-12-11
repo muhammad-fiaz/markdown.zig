@@ -21,7 +21,10 @@ pub fn renderJson(
 ) RenderError![]u8 {
     var out: std.Io.Writer.Allocating = .init(allocator);
     errdefer out.deinit();
-    try writeJson(allocator, &out.writer, doc, options);
+    writeJson(allocator, &out.writer, doc, options) catch |err| switch (err) {
+        error.WriteFailed => return error.OutOfMemory,
+        else => return err,
+    };
     return out.toOwnedSlice() catch return error.OutOfMemory;
 }
 

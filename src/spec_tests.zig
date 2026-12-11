@@ -748,3 +748,88 @@ test "CommonMark 0.31.2 & GFM 0.29-gfm edge-case regressions (images, autolinks,
         .{ .name = "GFM Ex631 email with underscore", .md = "a.b-c_d@a.b\n\na.b-c_d@a.b_\n", .html = "<p><a href=\"mailto:a.b-c_d@a.b\">a.b-c_d@a.b</a></p>\n<p>a.b-c_d@a.b_</p>\n" },
     });
 }
+
+test "OOM injection, writer WriteFailed propagation, and deterministic fuzzing have zero leaks or crashes" {
+    const allocator = std.testing.allocator;
+
+    // 1. Exhaustive OOM injection across parse + HTML + Markdown + JSON + diagram extraction
+    const oom_input =
+        \\---
+        \\title: Stress
+        \\---
+        \\
+        \\# Heading
+        \\
+        \\> [!NOTE]
+        \\> *Emph* **Strong** ~~Strike~~ [link](https://example.com) ![img](a.png)
+        \\
+        \\| A | B |
+        \\| :- | -: |
+        \\| 1 | 2 |
+        \\
+        \\```mermaid {#d1 title="Flow"}
+        \\flowchart TD
+        \\  A-->B
+        \\```
+    ;
+
+    const OomRunner = struct {
+        fn run(alloc: std.mem.Allocator, md: []const u8) !void {
+            const doc = try markdown.parse(alloc, md, .{
+                .profile = .gfm,
+                .extensions = .{ .frontmatter = true, .diagrams = true, .math = true },
+            });
+            defer doc.deinit(alloc);
+
+            const html = try markdown.renderHtml(alloc, &doc, .{ .heading_ids = .github });
+            defer alloc.free(html);
+
+            const fmt_md = try markdown.renderMarkdown(alloc, &doc, .{ .dialect = .gfm });
+            defer alloc.free(fmt_md);
+
+            const json_out = try markdown.renderJson(alloc, &doc, .{});
+            defer alloc.free(json_out);
+
+            const diags = try markdown.extractDiagrams(alloc, &doc);
+            defer markdown.freeExtractedDiagrams(alloc, diags);
+        }
+    };
+    try std.testing.checkAllAllocationFailures(allocator, OomRunner.run, .{oom_input});
+
+    // 2. Writer failure (`WriteFailed`) propagation when caller fixed buffer is too small
+    {
+        const doc = try markdown.parse(allocator, "# Long Heading\n\nParagraph content here.", .{});
+        defer doc.deinit(allocator);
+
+        var tiny_buf: [4]u8 = undefined;
+        var tiny_writer = std.Io.Writer.fixed(&tiny_buf);
+        try std.testing.expectError(error.WriteFailed, markdown.writeHtml(allocator, &tiny_writer, &doc, .{}));
+    }
+
+    // 3. Deterministic PRNG fuzzing (malformed syntax, Unicode, nested delimiters, brackets, fences)
+    var prng = std.Random.DefaultPrng.init(0x5EED_C0DE_2026);
+    const rng = prng.random();
+    const alphabet = [_][]const u8{
+        "*",    "_", "~", "`", ">", "#", "-", "+", "1.", "[", "]", "(", ")", "!", "<", ">", "\\", "&", "|", ":", "\n", " ", "a",
+        "é",
+        "🚀",
+        "\x00",
+    };
+    var fuzz_buf: [256]u8 = undefined;
+    for (0..120) |_| {
+        var len: usize = 0;
+        while (len + 4 < fuzz_buf.len) {
+            const tok = alphabet[rng.uintLessThan(usize, alphabet.len)];
+            if (len + tok.len >= fuzz_buf.len) break;
+            @memcpy(fuzz_buf[len .. len + tok.len], tok);
+            len += tok.len;
+        }
+        const doc = try markdown.parse(allocator, fuzz_buf[0..len], .{
+            .profile = .gfm,
+            .extensions = .{ .math = true, .diagrams = true, .footnotes = true },
+        });
+        defer doc.deinit(allocator);
+        const html = try markdown.renderHtml(allocator, &doc, .{});
+        allocator.free(html);
+    }
+}

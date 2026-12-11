@@ -38,6 +38,12 @@ All validators return `ValidationError!ValidationReport` (or `ValidationReport` 
 - `validateTerminal(allocator, options)`
 - `validateXml(allocator, options)`
 - `validateRst(allocator, options)`
+- `validateXhtml(allocator, options)`
+- `validateText(allocator, options)`
+- `validateMarkdown(allocator, options)`
+- `validateBbcode(allocator, options)`
+- `validateLatex(allocator, options)`
+- `validateTypst(allocator, options)`
 - `validateRegistry(allocator, registry)`
 - `validateCustomConfig(allocator, ConfigType, value, validator_fn)`
 

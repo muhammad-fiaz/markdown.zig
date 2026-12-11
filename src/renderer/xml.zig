@@ -22,7 +22,10 @@ pub fn renderXml(
 ) RenderError![]u8 {
     var out: std.Io.Writer.Allocating = .init(allocator);
     errdefer out.deinit();
-    try writeXml(allocator, &out.writer, doc, options);
+    writeXml(allocator, &out.writer, doc, options) catch |err| switch (err) {
+        error.WriteFailed => return error.OutOfMemory,
+        else => return err,
+    };
     return out.toOwnedSlice() catch return error.OutOfMemory;
 }
 

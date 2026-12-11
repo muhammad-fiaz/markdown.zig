@@ -247,14 +247,14 @@ const HtmlRenderer = struct {
             count_ptr.* += 1;
             const full = try std.fmt.allocPrint(self.allocator, "{s}-{d}", .{ base_id, suffix });
             errdefer self.allocator.free(full);
-            try self.allocated_ids.append(self.allocator, full);
             try self.seen_heading_ids.put(self.allocator, full, 1);
+            try self.allocated_ids.append(self.allocator, full);
             return full;
         }
         const duped = try self.allocator.dupe(u8, base_id);
         errdefer self.allocator.free(duped);
-        try self.allocated_ids.append(self.allocator, duped);
         try self.seen_heading_ids.put(self.allocator, duped, 1);
+        try self.allocated_ids.append(self.allocator, duped);
         return duped;
     }
 
