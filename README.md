@@ -2,6 +2,8 @@
 
 <h1>markdown.zig</h1>
 
+<p><em>A Markdown parsing and rendering library for Zig.</em></p>
+
 <a href="https://muhammad-fiaz.github.io/markdown.zig/"><img src="https://img.shields.io/badge/docs-muhammad--fiaz.github.io-blue" alt="Documentation"></a>
 <a href="https://ziglang.org/"><img src="https://img.shields.io/badge/Zig-0.17.1-orange.svg?logo=zig" alt="Zig Version"></a>
 <a href="https://github.com/muhammad-fiaz/markdown.zig"><img src="https://img.shields.io/github/stars/muhammad-fiaz/markdown.zig" alt="GitHub stars"></a>
@@ -17,7 +19,6 @@
 <a href="https://github.com/sponsors/muhammad-fiaz"><img src="https://img.shields.io/badge/Sponsor-GitHub-pink?style=social&logo=github" alt="GitHub Sponsors"></a>
 <a href="https://hits.sh/muhammad-fiaz/markdown.zig/"><img src="https://hits.sh/muhammad-fiaz/markdown.zig.svg?label=Visitors&extraCount=0&color=green" alt="Repo Visitors"></a>
 
-<p><em>A Modular, Production-Ready Markdown Parsing, AST, Formatting, Extension, and Rendering Library for Zig.</em></p>
 
 <b><a href="https://muhammad-fiaz.github.io/markdown.zig/">Documentation</a> |
 <a href="https://muhammad-fiaz.github.io/markdown.zig/api/">API Reference</a> |
