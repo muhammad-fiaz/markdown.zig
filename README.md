@@ -13,9 +13,8 @@
 <img src="https://img.shields.io/badge/platforms-linux%20%7C%20windows%20%7C%20macos-blue" alt="Supported Platforms">
 <a href="https://github.com/muhammad-fiaz/markdown.zig/actions/workflows/github-code-scanning/codeql"><img src="https://github.com/muhammad-fiaz/markdown.zig/actions/workflows/github-code-scanning/codeql/badge.svg" alt="CodeQL"></a>
 <a href="https://github.com/muhammad-fiaz/markdown.zig/releases/latest"><img src="https://img.shields.io/github/v/release/muhammad-fiaz/markdown.zig?label=Latest%20Release&style=flat-square" alt="Latest Release"></a>
-<a href="https://pay.muhammadfiaz.com"><img src="https://img.shields.io/badge/Sponsor-pay.muhammadfiaz.com-ff69b4?style=flat&logo=heart" alt="Sponsor"></a>
-<a href="https://github.com/sponsors/muhammad-fiaz"><img src="https://img.shields.io/badge/Sponsor-GitHub-pink?style=social&logo=github" alt="GitHub Sponsors"></a>
 <a href="https://hits.sh/muhammad-fiaz/markdown.zig/"><img src="https://hits.sh/muhammad-fiaz/markdown.zig.svg?label=Visitors&extraCount=0&color=green" alt="Repo Visitors"></a>
+<a href="https://github.com/sponsors/muhammad-fiaz"><img src="https://img.shields.io/badge/GitHub%20Sponsors-Sponsor-181717?logo=github" alt="GitHub Sponsors"></a>
 
 <p><em>A Modular, Production-Ready Markdown Parsing, AST, Formatting, Extension, and Rendering Library for Zig.</em></p>
 
@@ -29,7 +28,7 @@
 `markdown.zig` is a modern, modular Markdown engine written in native Zig (`0.17.1+`), providing everything needed to parse CommonMark and GitHub Flavored Markdown into an owned AST, extract metadata and headings, format Markdown across dialects, build custom syntax extensions, and render safely to HTML and 12+ output formats.
 
 > [!TIP]
-> If you build with markdown.zig, make sure to give it a ⭐ star.
+> If you build with markdown.zig, make sure to give it a star.
 
 ---
 
@@ -206,10 +205,10 @@ zig fetch --save git+https://github.com/muhammad-fiaz/markdown.zig.git
 
 ```zig
 .dependencies = .{
-    .markdown = .{
-        .url = "https://github.com/muhammad-fiaz/markdown.zig/archive/refs/tags/0.0.1.tar.gz",
-        .hash = "...", // Run `zig fetch --save <url>` to generate the hash.
-    },
+ .markdown = .{
+ .url = "https://github.com/muhammad-fiaz/markdown.zig/archive/refs/tags/0.0.1.tar.gz",
+ .hash = "...", // Run `zig fetch --save <url>` to generate the hash.
+ },
 },
 ```
 
@@ -230,9 +229,9 @@ To use a local checkout from another project:
 
 ```zig
 .dependencies = .{
-    .markdown = .{
-        .path = "../markdown.zig",
-    },
+ .markdown = .{
+ .path = "../markdown.zig",
+ },
 },
 ```
 
@@ -244,8 +243,8 @@ To use a local checkout from another project:
 
 ```zig
 const markdown_dep = b.dependency("markdown", .{
-    .target = target,
-    .optimize = optimize,
+ .target = target,
+ .optimize = optimize,
 });
 exe.root_module.addImport("markdown", markdown_dep.module("markdown"));
 ```
@@ -259,27 +258,27 @@ const std = @import("std");
 const markdown = @import("markdown");
 
 pub fn main() !void {
-    var gpa: std.heap.DebugAllocator(.{}) = .init;
-    defer std.debug.assert(gpa.deinit() == .ok);
-    const allocator = gpa.allocator();
+ var gpa: std.heap.DebugAllocator(.{}) = .init;
+ defer std.debug.assert(gpa.deinit() == .ok);
+ const allocator = gpa.allocator();
 
-    const source =
-        \\# Hello Zig
-        \\
-        \\> [!NOTE]
-        \\> `markdown.zig` supports CommonMark, GFM, math ($E = mc^2$), and custom extensions.
-    ;
+ const source =
+ \\# Hello Zig
+ \\
+ \\> [!NOTE]
+ \\> `markdown.zig` supports CommonMark, GFM, math ($E = mc^2$), and custom extensions.
+ ;
 
-    const document = try markdown.parse(allocator, source, .{
-        .profile = .gfm,
-        .extensions = .{ .math = true },
-    });
-    defer document.deinit(allocator);
+ const document = try markdown.parse(allocator, source, .{
+ .profile = .gfm,
+ .extensions = .{ .math = true },
+ });
+ defer document.deinit(allocator);
 
-    const html = try markdown.renderHtml(allocator, &document, .{});
-    defer allocator.free(html);
+ const html = try markdown.renderHtml(allocator, &document, .{});
+ defer allocator.free(html);
 
-    std.debug.print("{s}", .{html});
+ std.debug.print("{s}", .{html});
 }
 ```
 
@@ -302,3 +301,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 ## License
 
 MIT License - see [LICENSE](LICENSE) for details.
+
+## Support
+
+If this project helps you, support its development through [GitHub Sponsors](https://github.com/sponsors/muhammad-fiaz).

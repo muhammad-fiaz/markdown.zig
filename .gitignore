@@ -19,8 +19,6 @@ pnpm-debug.log*
 bun-debug.log*
 
 # Environment variables and secrets
-.env
-.env.*
 !.env.example
 
 # Coverage and profiling
@@ -46,8 +44,9 @@ Desktop.ini
 
 # Editor and IDE settings
 .idea/
-.vscode/
 *.code-workspace
 
 # Windows
 $RECYCLE.BIN/
+config.bat
+node_modules
